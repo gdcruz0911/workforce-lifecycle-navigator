@@ -1,0 +1,3812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worker Lifecycle Simulator | P&amp;A Alliance + Action Consultants Prototype</title>
+  <style>
+    :root {
+      --navy-900: #132238;
+      --navy-800: #1E3454;
+      --bg-paper: #F6F5F1;
+      --surface: #FFFFFF;
+      --surface-subtle: #FAF9F6;
+      --border: #E2E5EC;
+      --border-strong: #CBD2DF;
+
+      --amber-700: #B45309;
+      --amber-600: #D97706;
+      --amber-500: #F59E0B;
+      --amber-50: #FEF3C7;
+
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-200: #A7F3D0;
+      --emerald-50: #ECFDF5;
+
+      --crimson-700: #B91C1C;
+      --crimson-600: #DC2626;
+      --crimson-200: #FECACA;
+      --crimson-50: #FEF2F2;
+
+      --ink-900: #0F172A;
+      --ink-700: #334155;
+      --ink-500: #526075;
+      --ink-400: #64748B;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --radius-pill: 9999px;
+      --shadow-sm: 0 1px 2px rgba(19, 34, 56, 0.05);
+      --shadow-md: 0 8px 24px rgba(19, 34, 56, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg-paper);
+      color: var(--ink-900);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      height: 58px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--navy-900);
+      color: #FFFFFF;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .topbar-inner {
+      max-width: 1360px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; white-space: nowrap; }
+    .brand-sub { color: #CBD5E1; font-size: 13px; white-space: nowrap; }
+    .brand-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(245, 158, 11, 0.22);
+      color: #FDE68A;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      white-space: nowrap;
+    }
+    .step-nav {
+      background: rgba(255,255,255,0.08);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .step-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .step-btn:hover { color: #FFFFFF; }
+    .step-btn.active {
+      background: #FFFFFF;
+      color: var(--navy-900);
+      font-weight: 700;
+    }
+    .step-btn.done { color: #A7F3D0; }
+    .ghost-top-btn {
+      border: 1px solid rgba(255,255,255,0.26);
+      background: transparent;
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ghost-top-btn:hover { background: rgba(255,255,255,0.1); }
+
+    /* Buttons & Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--navy-900);
+      color: #FFFFFF;
+      padding: 11px 22px;
+      font-size: 14px;
+    }
+    .btn-primary:hover { background: var(--navy-800); }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink-900);
+      border-color: var(--border-strong);
+    }
+    .btn-outline:hover { border-color: var(--navy-900); background: var(--surface-subtle); }
+    .btn-crimson {
+      background: var(--crimson-600);
+      color: #FFFFFF;
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-crimson:hover { background: var(--crimson-700); }
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: #FFFFFF;
+      padding: 9px 16px;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-emerald:hover { background: var(--emerald-700); }
+
+    input[type="range"] {
+      accent-color: var(--navy-900);
+      cursor: pointer;
+    }
+
+    /* Step 1: Setup */
+    .setup-wrap {
+      max-width: 980px;
+      margin: 26px auto 40px;
+      padding: 0 20px;
+    }
+    .setup-head { margin-bottom: 18px; }
+    .setup-head h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--navy-900);
+      letter-spacing: -0.02em;
+    }
+    .setup-head p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-500);
+    }
+    .setup-card {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-500);
+      margin-bottom: 10px;
+    }
+    .ind-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+    .ind-card {
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .ind-card:hover { border-color: var(--navy-800); background: var(--surface-subtle); }
+    .ind-card.selected {
+      border: 2px solid var(--navy-900);
+      background: #F1F5F9;
+      box-shadow: var(--shadow-sm);
+    }
+    .ind-name { font-size: 13px; font-weight: 700; color: var(--ink-900); }
+    .ind-clue { font-size: 11px; color: var(--ink-500); line-height: 1.3; }
+    .ind-meta { font-size: 11px; color: var(--ink-400); font-family: var(--font-mono); margin-top: auto; padding-top: 4px; }
+
+    .reg-hc-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-700);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--navy-900); }
+    .pill-btn.selected {
+      background: var(--navy-900);
+      border-color: var(--navy-900);
+      color: #FFFFFF;
+    }
+    .hc-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .hc-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .hc-val { font-size: 18px; font-weight: 700; color: var(--navy-900); }
+    .nl-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--ink-900);
+      background: var(--surface);
+    }
+    .nl-input:focus {
+      outline: none;
+      border-color: var(--navy-900);
+      box-shadow: 0 0 0 3px rgba(19, 34, 56, 0.08);
+    }
+    .example-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ex-chip {
+      font-size: 11.5px;
+      color: var(--ink-500);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .ex-chip:hover { border-color: var(--navy-900); color: var(--navy-900); }
+    .parsed-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      min-height: 26px;
+    }
+    .p-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-200);
+    }
+    .p-chip.navy {
+      background: #EFF3F8;
+      color: var(--navy-900);
+      border-color: var(--border-strong);
+    }
+    .setup-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .setup-note { font-size: 12px; color: var(--ink-500); }
+
+    /* Step 2: Split-Reality Arena */
+    .arena-wrap {
+      max-width: 1360px;
+      margin: 14px auto 34px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .playback-bar {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+    }
+    .playback-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .co-tag {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+    .scrubber-wrap {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .scrubber-ticks {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      font-size: 10px;
+      color: var(--ink-400);
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+    .tick-m3 { color: var(--crimson-600); font-weight: 700; }
+    .speed-group {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .speed-btn {
+      border: none;
+      background: var(--surface);
+      color: var(--ink-500);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+    .speed-btn.active { background: var(--navy-900); color: #FFFFFF; }
+
+    .whatif-strip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .whatif-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wi-arrow { color: var(--ink-400); font-size: 12px; font-weight: 700; }
+    .wi-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-500);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wi-toggle.on {
+      background: var(--emerald-50);
+      border-color: var(--emerald-600);
+      color: var(--emerald-700);
+    }
+    .wi-toggle.on.amber {
+      background: var(--amber-50);
+      border-color: var(--amber-600);
+      color: var(--amber-700);
+    }
+    .wi-toggle.on.danger {
+      background: var(--crimson-50);
+      border-color: var(--crimson-600);
+      color: var(--crimson-700);
+    }
+    .order-pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+    }
+    .order-pill.correct { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+    .order-pill.partial { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-500); }
+    .order-pill.wrong { background: var(--crimson-50); color: var(--crimson-700); border: 1px solid var(--crimson-200); }
+
+    /* Dual Comparison Grid */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .timeline-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top-width: 4px;
+    }
+    .timeline-card.left { border-top-color: var(--crimson-600); }
+    .timeline-card.right { border-top-color: var(--emerald-600); }
+    .timeline-card.right.wrong-order { border-top-color: var(--amber-600); }
+
+    .tl-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tl-title { font-size: 15px; font-weight: 700; color: var(--navy-900); margin: 0; }
+    .tl-sub { font-size: 12px; color: var(--ink-500); margin: 2px 0 0; }
+    .status-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+    .status-badge.crimson { background: var(--crimson-50); color: var(--crimson-700); border: 1px solid var(--crimson-200); }
+    .status-badge.emerald { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid var(--emerald-200); }
+    .status-badge.amber { background: var(--amber-50); color: var(--amber-700); border: 1px solid var(--amber-500); }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .kpi-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .kpi-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-500);
+    }
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--ink-900);
+    }
+    .kpi-sub { font-size: 11px; color: var(--ink-500); }
+
+    /* SVG Ring Wrapper + Tooltip */
+    .svg-ring-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .lifecycle-svg {
+      width: 100%;
+      height: auto;
+      max-height: 315px;
+      display: block;
+      margin: 0 auto;
+      user-select: none;
+    }
+    .worker-dot {
+      cursor: pointer;
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .worker-dot:hover .dot-core { stroke: var(--navy-900); stroke-width: 2.2; }
+    .worker-dot.selected .dot-core { stroke: var(--navy-900); stroke-width: 2.6; }
+
+    @keyframes heroPulse {
+      0% { r: 5; opacity: 0.88; stroke-width: 2; }
+      100% { r: 13; opacity: 0; stroke-width: 0.5; }
+    }
+    .pulse-ring {
+      fill: none;
+      stroke: var(--crimson-600);
+      pointer-events: none;
+      animation: heroPulse 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .svg-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--navy-900);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      line-height: 1.35;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-md);
+      z-index: 20;
+      max-width: 220px;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .svg-tooltip.show { opacity: 1; }
+
+    /* Live Monthly Event Card */
+    .event-box {
+      min-height: 88px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border-left: 3.5px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .event-box.crimson { background: var(--crimson-50); border-left-color: var(--crimson-600); }
+    .event-box.emerald { background: var(--emerald-50); border-left-color: var(--emerald-600); }
+    .event-box.amber { background: var(--amber-50); border-left-color: var(--amber-600); }
+    .event-title { font-size: 13px; font-weight: 700; color: var(--ink-900); }
+    .event-detail { font-size: 12px; color: var(--ink-700); }
+    .event-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Evidence Row (Bottom 2 Columns) */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .ev-card {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chart-title { font-size: 14px; font-weight: 700; color: var(--navy-900); }
+    .savings-badge {
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      border: 1px solid var(--emerald-200);
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-500);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+    .leg-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    /* Inspector Tabs */
+    .insp-tabs {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+    }
+    .insp-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-500);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .insp-tab.active {
+      background: var(--surface);
+      color: var(--navy-900);
+      box-shadow: var(--shadow-sm);
+    }
+    .insp-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .quote-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--navy-900);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--ink-900);
+      line-height: 1.5;
+    }
+    .quote-card.crimson { border-left-color: var(--crimson-600); background: var(--crimson-50); }
+    .quote-card.emerald { border-left-color: var(--emerald-600); background: var(--emerald-50); }
+    .trace-list { display: flex; flex-direction: column; gap: 8px; }
+    .trace-item {
+      display: flex;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .trace-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--crimson-600);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+    }
+    .trace-phase { font-size: 11px; font-weight: 700; color: var(--crimson-700); text-transform: uppercase; letter-spacing: 0.03em; }
+    .trace-txt { font-size: 12px; color: var(--ink-700); margin-top: 2px; }
+
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+
+    /* Step 3: Plain Read 1-Pager */
+    .plain-read-sheet {
+      max-width: 980px;
+      margin: 20px auto 44px;
+      padding: 0 20px;
+    }
+    .pr-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .pr-banner {
+      background: var(--navy-900);
+      color: #FFFFFF;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .pr-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .pr-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .pr-kpi {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+    .pr-readiness-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .rd-col {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .rd-col.red { border-color: var(--crimson-200); }
+    .rd-col.amber { border-color: var(--amber-500); }
+    .rd-col.green { border-color: var(--emerald-200); }
+    .rd-head { padding: 10px 12px; font-size: 12px; font-weight: 700; }
+    .rd-col.red .rd-head { background: var(--crimson-50); color: var(--crimson-700); }
+    .rd-col.amber .rd-head { background: var(--amber-50); color: var(--amber-700); }
+    .rd-col.green .rd-head { background: var(--emerald-50); color: var(--emerald-700); }
+    .rd-body { padding: 10px 12px; font-size: 12px; color: var(--ink-700); }
+    .rd-body ul { margin: 6px 0 0; padding-left: 16px; }
+    .rd-body li { margin-bottom: 5px; }
+
+    .pr-gov-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .pr-panel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 12px;
+    }
+    .reinvest-bar {
+      height: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .reinvest-fill {
+      height: 100%;
+      background: var(--emerald-600);
+      border-radius: var(--radius-pill);
+    }
+    .pr-cta {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .ind-grid { grid-template-columns: repeat(2, 1fr); }
+      .reg-hc-row, .dual-grid, .evidence-grid, .pr-readiness-grid, .pr-gov-grid, .pr-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .brand-sub { display: none; }
+    }
+    @media (max-width: 680px) {
+      .topbar { height: auto; padding: 8px 0; }
+      .topbar-inner { flex-wrap: wrap; }
+      .step-nav { overflow-x: auto; max-width: 100%; }
+    }
+
+    /* Print Layout */
+    @media print {
+      @page { size: letter portrait; margin: 0.4in; }
+      body { background: #FFFFFF; font-size: 11px; }
+      .no-print, .topbar { display: none !important; }
+      .card, .plain-read-sheet { box-shadow: none !important; border-color: #CBD2DF !important; }
+      .plain-read-sheet { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .pr-kpi-grid, .pr-readiness-grid { grid-template-columns: repeat(3, 1fr) !important; }
+      .pr-gov-grid { grid-template-columns: 1fr 1fr !important; }
+      .break-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Global Sticky Topbar -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke="#F59E0B" stroke-width="2.2" />
+          <path d="M12 5 L18 12 L12 19 L6 12 Z" fill="#FFFFFF" fill-opacity="0.92" />
+        </svg>
+        <span class="brand-title">P&amp;A Alliance</span>
+        <span class="brand-sub">/ Action Consultants</span>
+        <span class="brand-pill">Worker Lifecycle</span>
+      </div>
+
+      <nav class="step-nav" aria-label="Prototype Steps">
+        <button id="nav-step-1" class="step-btn active" onclick="goStep(1)">1. Configure Company</button>
+        <button id="nav-step-2" class="step-btn" onclick="goStep(2)">2. Split-Reality Simulation</button>
+        <button id="nav-step-3" class="step-btn" onclick="goStep(3)">3. Plain Read Export</button>
+      </nav>
+
+      <button id="switchCoBtn" class="ghost-top-btn hidden" onclick="goStep(1)">Switch Company</button>
+    </div>
+  </header>
+
+  <!-- ==================== STEP 1: COMPANY SETUP ==================== -->
+  <main id="view-step-1" class="setup-wrap">
+    <div class="setup-head">
+      <h1>See What Turnover Is Quietly Costing Your Team</h1>
+      <p>Configure a small or mid-sized business in 20 seconds to test P&amp;A's Correct Order: <strong>People first, then systems, then AI agents.</strong></p>
+    </div>
+
+    <div class="card setup-card">
+      <div>
+        <div class="field-label">1. Select Industry</div>
+        <div id="industryGrid" class="ind-grid"></div>
+      </div>
+
+      <div class="reg-hc-row">
+        <div>
+          <div class="field-label">2. Select Region (Swaps Local Labor &amp; Safety Rules)</div>
+          <div id="regionPills" class="pill-row"></div>
+          <div id="regionHint" style="margin-top:8px; font-size:12px; color:var(--ink-500);"></div>
+        </div>
+        <div class="hc-box">
+          <div class="hc-top">
+            <span class="field-label" style="margin:0;">3. Team Headcount</span>
+            <span id="hcDisplay" class="hc-val num">58 employees</span>
+          </div>
+          <input id="hcSlider" type="range" min="15" max="250" step="1" value="58" style="width:100%;" oninput="onHeadcountChange(this.value)" />
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--ink-400); margin-top:4px;">
+            <span>15 staff</span><span>100 staff</span><span>250 staff</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="field-label">Or Describe Any Specific Business in 1 Sentence (Automatic Tailoring)</div>
+        <input id="customBizInput" class="nl-input" type="text"
+          placeholder="Try: We are a 35-person veterinary clinic in Austin, Texas using Cornerstone and Microsoft 365, and our vet techs burn out in 6 months"
+          oninput="onCustomInput(this.value)" />
+        <div class="example-chips">
+          <span style="font-size:11.5px; color:var(--ink-400); align-self:center;">Quick examples:</span>
+          <button class="ex-chip" onclick="applyExample('We are a 35-person veterinary clinic in Austin, Texas using Cornerstone and Microsoft 365, and our vet techs burn out in 6 months')">35-person Austin vet clinic</button>
+          <button class="ex-chip" onclick="applyExample('75-person custom glass fabrication shop in Calgary using Bluebeam and QuickBooks with tribal knowledge in 2 veteran machinists')">75-person Calgary glass shop</button>
+          <button class="ex-chip" onclick="applyExample('45-person HVAC contractor in Ottawa using ServiceTitan and M365 where apprentices quit within 90 days')">45-person Ottawa HVAC firm</button>
+        </div>
+        <div id="parsedChips" class="parsed-row"></div>
+      </div>
+
+      <div class="setup-footer">
+        <div class="setup-note">
+          Standalone simulation powered by verified public benchmarks (StatsCan, US BLS JOLTS, SHRM) and regional statutory rules. Zero confidential data required.
+        </div>
+        <button class="btn btn-primary" onclick="launchSimulation()">Launch Split Reality -&gt;</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== STEP 2: SPLIT-REALITY ARENA ==================== -->
+  <main id="view-step-2" class="arena-wrap hidden">
+    <!-- Playback & Collapsible What-If Bar -->
+    <div class="card playback-bar">
+      <div class="playback-main">
+        <span id="arenaCoTag" class="co-tag">58-person Energy &amp; Field • Alberta</span>
+        <button id="playBtn" class="btn btn-primary btn-sm" onclick="togglePlay()">Play 12 Months</button>
+        <button class="btn btn-outline btn-sm" onclick="resetSim()">Reset</button>
+
+        <div class="scrubber-wrap">
+          <input id="monthSlider" type="range" min="1" max="12" step="1" value="1" oninput="setMonth(parseInt(this.value, 10))" />
+          <div class="scrubber-ticks">
+            <span>M1</span><span>M2</span><span class="tick-m3" title="Premature AI Failure Alert">M3!</span><span>M4</span><span>M5</span><span>M6</span>
+            <span>M7</span><span>M8</span><span>M9</span><span>M10</span><span>M11</span><span>M12</span>
+          </div>
+        </div>
+
+        <span id="monthCounter" class="num" style="font-size:13px; font-weight:700; color:var(--navy-900); min-width:86px; text-align:right;">Month 1 / 12</span>
+
+        <div class="speed-group" aria-label="Playback Speed">
+          <button class="speed-btn" data-speed="1200" onclick="setSpeed(1200, this)">0.75x</button>
+          <button class="speed-btn active" data-speed="800" onclick="setSpeed(800, this)">1x</button>
+          <button class="speed-btn" data-speed="420" onclick="setSpeed(420, this)">2x</button>
+        </div>
+
+        <button id="whatIfToggleBtn" class="btn btn-outline btn-sm" onclick="toggleWhatIf()">Customize Sequence (4/4)</button>
+        <button class="btn btn-emerald btn-sm" onclick="goStep(3)">View Plain Read -&gt;</button>
+      </div>
+
+      <!-- Collapsible What-If Lab -->
+      <div id="whatIfStrip" class="whatif-strip hidden">
+        <div class="whatif-pills">
+          <span style="font-size:11.5px; font-weight:700; color:var(--ink-500); margin-right:4px;">Timeline B Sequence:</span>
+          <button id="wi-culturalScreen" class="wi-toggle on" onclick="toggleIntervention('culturalScreen')">[x] 1. Cultural Screen</button>
+          <span class="wi-arrow">-&gt;</span>
+          <button id="wi-criticalZoneSOPs" class="wi-toggle on amber" onclick="toggleIntervention('criticalZoneSOPs')">[x] 2. Critical-Zone SOPs</button>
+          <span class="wi-arrow">-&gt;</span>
+          <button id="wi-existingToolsUnlock" class="wi-toggle on" onclick="toggleIntervention('existingToolsUnlock')">[x] 3. Existing Tools (5%-&gt;40%)</button>
+          <span class="wi-arrow">-&gt;</span>
+          <button id="wi-boundedAI" class="wi-toggle on" onclick="toggleIntervention('boundedAI')">[x] 4. Bounded AI Last</button>
+        </div>
+        <span id="orderStatusPill" class="order-pill correct">Correct Order Active</span>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Circular Lifecycle Timelines -->
+    <div class="dual-grid">
+      <!-- TIMELINE A: AI-FIRST TRAP -->
+      <div class="card timeline-card left">
+        <div class="tl-head">
+          <div>
+            <h2 class="tl-title">Timeline A: AI-First Trap (Wrong Order)</h2>
+            <p class="tl-sub">AI bolted onto undocumented SOPs &amp; hero-dependent teams in Month 1</p>
+          </div>
+          <span id="leftStatusBadge" class="status-badge crimson">High Friction</span>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-lbl">Cumulative Exposure</div>
+            <div id="kpiLeftCost" class="kpi-val num" style="color:var(--crimson-600);">$0</div>
+            <div class="kpi-sub">Turnover + rework + waste</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Annual Churn</div>
+            <div id="kpiLeftChurn" class="kpi-val num">36%</div>
+            <div class="kpi-sub">Compounding exits</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Hero Load</div>
+            <div id="kpiLeftHero" class="kpi-val num">78%</div>
+            <div id="kpiLeftHeroSub" class="kpi-sub">Quits above 90%</div>
+          </div>
+        </div>
+
+        <div class="svg-ring-wrap">
+          <svg id="svgLeft" class="lifecycle-svg" viewBox="0 0 380 340" aria-label="Timeline A Worker Lifecycle"></svg>
+          <div id="tipLeft" class="svg-tooltip"></div>
+        </div>
+
+        <div id="leftEventBox" class="event-box crimson"></div>
+      </div>
+
+      <!-- TIMELINE B: THE CORRECT ORDER -->
+      <div id="rightTimelineCard" class="card timeline-card right">
+        <div class="tl-head">
+          <div>
+            <h2 id="rightTlTitle" class="tl-title">Timeline B: The Correct Order</h2>
+            <p id="rightTlSub" class="tl-sub">People first -&gt; Existing systems unlocked -&gt; Bounded AI last (zero layoffs)</p>
+          </div>
+          <span id="rightStatusBadge" class="status-badge emerald">Stabilized</span>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <div class="kpi-lbl">Cumulative Exposure</div>
+            <div id="kpiRightCost" class="kpi-val num" style="color:var(--emerald-600);">$0</div>
+            <div class="kpi-sub">Preventable bleed cut</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Annual Churn</div>
+            <div id="kpiRightChurn" class="kpi-val num">12%</div>
+            <div class="kpi-sub">40% -&gt; 12% culture win</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-lbl">Existing Tools Used</div>
+            <div id="kpiRightTools" class="kpi-val num">40%</div>
+            <div id="kpiRightToolsSub" class="kpi-sub">Up from ~5% baseline</div>
+          </div>
+        </div>
+
+        <div class="svg-ring-wrap">
+          <svg id="svgRight" class="lifecycle-svg" viewBox="0 0 380 340" aria-label="Timeline B Worker Lifecycle"></svg>
+          <div id="tipRight" class="svg-tooltip"></div>
+        </div>
+
+        <div id="rightEventBox" class="event-box emerald"></div>
+      </div>
+    </div>
+
+    <!-- Bottom 2-Column Executive Evidence Row -->
+    <div class="evidence-grid">
+      <!-- Left: Cost Divergence + Monte Carlo Chart -->
+      <div class="card ev-card">
+        <div class="chart-head">
+          <div>
+            <div class="chart-title">12-Month Cost Divergence (100-Trial Monte Carlo p10-p90 Band)</div>
+            <div style="font-size:11.5px; color:var(--ink-500);">Click any month column on the chart to jump directly to that point in the year.</div>
+          </div>
+          <span id="chartSavingsBadge" class="savings-badge num">Projected 12-Mo Savings: $352k</span>
+        </div>
+        <svg id="divergenceSvg" viewBox="0 0 540 210" style="width:100%; height:auto; display:block;" aria-label="12-Month Cost Divergence Chart"></svg>
+        <div class="chart-legend">
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--crimson-600);"></span>Timeline A: AI-First Trap (p50 + p10-p90 band)</span>
+          <span class="leg-item"><span class="leg-swatch" style="background:var(--emerald-600);"></span>Timeline B: Correct Order (p50 + p10-p90 band)</span>
+          <span id="mcRangeLabel" class="leg-item num" style="margin-left:auto; font-weight:700; color:var(--navy-900);">90% Confidence: $311k - $393k</span>
+        </div>
+      </div>
+
+      <!-- Right: 3-Tab Causal Inspector -->
+      <div class="card ev-card">
+        <div class="insp-tabs" role="tablist">
+          <button id="insp-tab-worker" class="insp-tab active" onclick="setInspectorTab('worker')">Worker Pulse / Exit</button>
+          <button id="insp-tab-trace" class="insp-tab" onclick="setInspectorTab('trace')">4-Step AI Failure Trace</button>
+          <button id="insp-tab-rules" class="insp-tab" onclick="setInspectorTab('rules')">Assumptions &amp; Rules</button>
+        </div>
+        <div id="inspectorBody" class="insp-body"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== STEP 3: 1-PAGE PLAIN READ EXPORT ==================== -->
+  <main id="view-step-3" class="plain-read-sheet hidden">
+    <div class="pr-actions no-print">
+      <button class="btn btn-outline btn-sm" onclick="goStep(2)">&lt;- Back to Simulation</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn btn-primary btn-sm" onclick="showBookingModal()">Book Free 30-Min P&amp;A Conversation</button>
+      </div>
+    </div>
+
+    <div class="card" style="overflow:hidden;">
+      <div class="pr-banner">
+        <div>
+          <div style="font-size:11px; font-weight:700; letter-spacing:0.08em; color:#FDE68A; text-transform:uppercase;">P&amp;A Alliance Inc. • Action Consultants • Executive Plain Read</div>
+          <h2 id="prCompanyTitle" style="margin:4px 0 2px; font-size:20px; font-weight:700;">Summit Ridge Field Services</h2>
+          <div id="prCompanySub" style="font-size:12.5px; color:#CBD5E1;">58 employees • Energy &amp; Field Services • Alberta, Canada</div>
+        </div>
+        <div style="text-align:right; font-size:12px; color:#CBD5E1;">
+          <div style="font-weight:700; color:#FFFFFF;">Client Lifecycle Stage 3 Preview</div>
+          <div id="prDateStr">Generated Dec 23, 2026</div>
+        </div>
+      </div>
+
+      <div class="pr-body">
+        <!-- Headline KPIs -->
+        <div class="pr-kpi-grid break-avoid">
+          <div class="pr-kpi">
+            <div class="kpi-lbl">12-Month Savings Range (p10 - p90)</div>
+            <div id="prSavingsRange" class="kpi-val num" style="color:var(--emerald-700);">$311k - $393k</div>
+            <div id="prSavingsMedian" class="kpi-sub">Median projection: $352k saved</div>
+          </div>
+          <div class="pr-kpi">
+            <div class="kpi-lbl">Projected Churn Reduction</div>
+            <div id="prChurnDrop" class="kpi-val num">48.4% -&gt; 10.4%</div>
+            <div class="kpi-sub">Anchored by Stage 1 screen + Critical-Zone SOPs</div>
+          </div>
+          <div class="pr-kpi">
+            <div class="kpi-lbl">Capacity Reclaimed (0 Layoffs)</div>
+            <div id="prHoursVal" class="kpi-val num" style="color:var(--navy-900);">2,956 hrs/yr</div>
+            <div class="kpi-sub">Existing tools 5% -&gt; 40% + bounded AI last</div>
+          </div>
+        </div>
+
+        <!-- 3-Column Process Readiness Map -->
+        <div class="break-avoid">
+          <div class="field-label" style="margin-bottom:8px;">Process Genesis &amp; Worker Lifecycle Readiness Map ("The Correct Order")</div>
+          <div id="prReadinessGrid" class="pr-readiness-grid"></div>
+        </div>
+
+        <!-- Regional Compliance + Zero-Layoff Reinvestment -->
+        <div class="pr-gov-grid break-avoid">
+          <div class="pr-panel">
+            <div style="font-weight:700; color:var(--navy-900); margin-bottom:6px;">Regional Compliance Watch-Outs</div>
+            <div id="prComplianceBlock"></div>
+          </div>
+          <div class="pr-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-weight:700; color:var(--navy-900);">Zero-Layoff Capacity Reinvestment</span>
+              <span class="status-badge emerald">0 Layoffs</span>
+            </div>
+            <div id="prReinvestBlock" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Citations & Next-Step CTA -->
+        <div class="pr-cta break-avoid">
+          <div style="max-width:620px;">
+            <div style="font-size:13px; font-weight:700; color:var(--navy-900);">Ready to move from a 2-minute Plain Read to real SOPs and measurable ROI?</div>
+            <div id="prSourcesMini" style="font-size:11.5px; color:var(--ink-500); margin-top:4px;"></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px; font-weight:700; color:var(--navy-900);">Book Your Free 30-Min Conversation</div>
+            <div style="font-size:11.5px; color:var(--ink-500);">wes@patersonconsulting.ca • ron@actionconsultants.ca</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+/* ===== DATA PACKS (5 INDUSTRIES x 4 REGIONS) ===== */
+// Split-Reality Worker Lifecycle Simulator: Universal Industry & Regional Data Module
+// Built for P&A Alliance Inc. (Paterson Consulting & Action Consultants) / Team 6 Prototype
+
+const INDUSTRIES = {
+  energy: {
+    key: "energy",
+    name: "Energy & Field Services",
+    shortName: "Energy & Field",
+    defaultCompanyName: "Summit Ridge Field Services",
+    headcount: 58,
+    defaultHeadcount: 58,
+    avgSalary: 84000,
+    replacementMult: 1.35,
+    baseChurn: 0.36,
+    rampMonths: 4.5,
+    tools: ["Microsoft 365", "QuickBooks", "Field Dispatch App"],
+    heroRole: "Senior Field Lead",
+    newHireRole: "Field Service Tech",
+    supportingRoles: [
+      "Field Service Tech",
+      "Dispatch Coordinator",
+      "Safety & Fleet Admin",
+      "Equipment Technician",
+      "Service Estimator"
+    ],
+    workflowContext: "wellsite dispatch, pre-job hazard checks, and field ticket billing",
+    aiHaltConsequence: "Prime client safety officer freezes the service crew at the gate and holds two weeks of field invoices pending manual audit.",
+    agentTargetWorkflow: "automated field-ticket reconciliation and pre-dispatch certification checks once SOPs are verified"
+  },
+  manufacturing: {
+    key: "manufacturing",
+    name: "Custom Manufacturing & Fabrication",
+    shortName: "Manufacturing",
+    defaultCompanyName: "Ironwood Precision Fabrication",
+    headcount: 65,
+    defaultHeadcount: 65,
+    avgSalary: 72000,
+    replacementMult: 1.25,
+    baseChurn: 0.34,
+    rampMonths: 4.0,
+    tools: ["Microsoft 365", "ERP / Shop Floor", "QuickBooks"],
+    heroRole: "Shop Floor Supervisor",
+    newHireRole: "Machine Operator",
+    supportingRoles: [
+      "Machine Operator",
+      "CNC Setup Tech",
+      "Quality Inspector",
+      "Materials & Shipping Clerk",
+      "Production Scheduler"
+    ],
+    workflowContext: "work-order routing, machine setup sign-offs, and job-cost closeouts",
+    aiHaltConsequence: "Production line pauses for a safety and quality hold, scrapping a rush custom batch and delaying a key buyer shipment.",
+    agentTargetWorkflow: "automated work-order scheduling and bill-of-materials variance alerts on clean ERP data"
+  },
+  healthcare: {
+    key: "healthcare",
+    name: "Outpatient Healthcare Clinic",
+    shortName: "Outpatient Clinic",
+    defaultCompanyName: "Cedar Valley Family & Rehab Clinic",
+    headcount: 42,
+    defaultHeadcount: 42,
+    avgSalary: 68000,
+    replacementMult: 1.30,
+    baseChurn: 0.35,
+    rampMonths: 3.5,
+    tools: ["EHR System", "Microsoft 365", "Billing Portal"],
+    heroRole: "Lead Clinic Coordinator",
+    newHireRole: "Front-Desk / Med Assistant",
+    supportingRoles: [
+      "Front-Desk / Med Assistant",
+      "Patient Intake Specialist",
+      "Medical Billing Clerk",
+      "Clinical Support Tech",
+      "Referral Coordinator"
+    ],
+    workflowContext: "patient intake verification, chart routing, and insurance claim submission",
+    aiHaltConsequence: "Clinic compliance lead halts automated intake reminders and locks batch insurance claims for a manual privacy and coding review.",
+    agentTargetWorkflow: "automated appointment reminders, referral follow-ups, and clean claim pre-checks under verified privacy gates"
+  },
+  trades: {
+    key: "trades",
+    name: "Commercial Trades & Construction",
+    shortName: "Commercial Trades",
+    defaultCompanyName: "Northline Mechanical & Electrical",
+    headcount: 50,
+    defaultHeadcount: 50,
+    avgSalary: 76000,
+    replacementMult: 1.20,
+    baseChurn: 0.38,
+    rampMonths: 4.0,
+    tools: ["Microsoft 365", "QuickBooks", "Bluebeam / Timberline"],
+    heroRole: "Project Foreman",
+    newHireRole: "Apprentice Technician",
+    supportingRoles: [
+      "Apprentice Technician",
+      "Journeyman Tradesperson",
+      "Project Coordinator",
+      "Site Estimator",
+      "Tool & Fleet Clerk"
+    ],
+    workflowContext: "crew dispatch, drawing revisions, site safety sign-offs, and progress billing",
+    aiHaltConsequence: "General contractor issues a site stop-work notice and back-charges the crew until every safety card and drawing revision is re-verified.",
+    agentTargetWorkflow: "automated submittal tracking, change-order drafting, and apprentice certification renewal reminders"
+  },
+  professional: {
+    key: "professional",
+    name: "Accounting, Finance & Advisory Firm",
+    shortName: "Accounting & Advisory",
+    defaultCompanyName: "Alder & Grant Advisory LLP",
+    headcount: 36,
+    defaultHeadcount: 36,
+    avgSalary: 92000,
+    replacementMult: 1.50,
+    baseChurn: 0.28,
+    rampMonths: 5.0,
+    tools: ["Microsoft 365", "QuickBooks / Cloud Accounting", "Adobe Pro"],
+    heroRole: "Senior Client Manager",
+    newHireRole: "Staff Associate",
+    supportingRoles: [
+      "Staff Associate",
+      "Bookkeeping Specialist",
+      "Tax & Compliance Analyst",
+      "Client Operations Coordinator",
+      "Junior Advisor"
+    ],
+    workflowContext: "client document intake, engagement letter review, time tracking, and filing sign-offs",
+    aiHaltConsequence: "Managing partner freezes outgoing client packages and triggers an internal audit of billing, overtime logs, and engagement notices.",
+    agentTargetWorkflow: "automated client document chasing, trial-balance anomaly flags, and engagement-letter preparation on standardized templates"
+  }
+};
+
+const REGIONS = {
+  alberta: {
+    key: "alberta",
+    name: "Alberta, Canada",
+    shortName: "Alberta",
+    country: "Canada",
+    currency: "CAD",
+    currencySymbol: "$",
+    statutoryAnchors: [
+      "Alberta OHS Code Part 2 written hazard assessment and worker orientation verification",
+      "WCB Alberta workplace incident reporting and clearance compliance",
+      "Alberta Employment Standards Code statutory termination notice and overtime recordkeeping"
+    ],
+    laborBenchmarkCitation: "Statistics Canada: Labour Force Survey (LFS) and Job Vacancy and Wage Survey (JVWS) turnover benchmarks",
+    statutoryCitation: "Alberta Occupational Health and Safety Act (OHS Code Part 2), WCB Alberta, and Alberta Employment Standards Code"
+  },
+  ontario: {
+    key: "ontario",
+    name: "Ontario, Canada",
+    shortName: "Ontario",
+    country: "Canada",
+    currency: "CAD",
+    currencySymbol: "$",
+    statutoryAnchors: [
+      "Ontario Employment Standards Act (ESA, 2000) written policies and statutory termination notice",
+      "Ontario OHSA (O. Reg. 297/13) mandatory worker safety awareness training records",
+      "WHMIS and Working-at-Heights certification recordkeeping (plus PHIPA for healthcare clinics)"
+    ],
+    laborBenchmarkCitation: "Statistics Canada: Labour Force Survey (LFS) and Ontario regional separation trends",
+    statutoryCitation: "Ontario Ministry of Labour, Immigration, Training and Skills Development (MLITSD): ESA (2000) and OHSA (O. Reg. 297/13)"
+  },
+  virginia: {
+    key: "virginia",
+    name: "Virginia, USA",
+    shortName: "Virginia",
+    country: "USA",
+    currency: "USD",
+    currencySymbol: "$",
+    statutoryAnchors: [
+      "Virginia OSHA State Plan (VOSH) safety orientation and OSHA 300 recordkeeping",
+      "Federal FLSA exempt and non-exempt overtime classification and timekeeping rules",
+      "HIPAA Privacy and Security Rule workforce training compliance for healthcare clinics"
+    ],
+    laborBenchmarkCitation: "US Bureau of Labor Statistics (BLS): Job Openings and Labor Turnover Survey (JOLTS) industry separation rates",
+    statutoryCitation: "Virginia Department of Labor and Industry (VOSH State Plan), US Department of Labor (FLSA), and US HHS OCR (HIPAA)"
+  },
+  texas: {
+    key: "texas",
+    name: "Texas, USA",
+    shortName: "Texas",
+    country: "USA",
+    currency: "USD",
+    currencySymbol: "$",
+    statutoryAnchors: [
+      "Federal OSHA job-site safety and Hazard Communication (29 CFR 1910.1200) standards",
+      "Texas Workforce Commission (TWC) Payday Law 6-day final wage and separation documentation",
+      "HIPAA Privacy and Security Rule workforce training compliance for healthcare clinics"
+    ],
+    laborBenchmarkCitation: "US Bureau of Labor Statistics (BLS): Job Openings and Labor Turnover Survey (JOLTS) South region turnover rates",
+    statutoryCitation: "Federal OSHA (29 CFR 1910 / 1926), Texas Workforce Commission (Texas Labor Code Ch. 61), and US HHS OCR (HIPAA)"
+  }
+};
+
+const COMPLIANCE_MATRIX = {
+  "alberta:energy": {
+    title: "Alberta OHS Code Part 2 Field Hazard Audit & WCB Hold",
+    statute: "Alberta OHS Code Part 2 (Sections 7-9) & WCB Alberta Incident Reporting",
+    shortStatute: "Alberta OHS Code Part 2",
+    regulator: "Alberta OHS / WCB Alberta",
+    summary: "Field crews must hold written, site-specific hazard assessments before work starts and log incidents with WCB Alberta within 72 hours. Undocumented handoffs expose the company to stop-work orders and daily administrative penalties.",
+    citation: "Alberta OHS Act & OHS Code Part 2; WCB Alberta Employer Reporting Rules",
+    fineExposure: "Up to $10,000 CAD per day in OHS administrative penalties plus WCB premium surcharges",
+    operationalTrigger: "an unsigned Part 2 written hazard assessment on a live field dispatch"
+  },
+  "alberta:manufacturing": {
+    title: "Alberta OHS Code Part 2 Shop Hazard & Equipment Orientation Order",
+    statute: "Alberta OHS Code Part 2 (Hazard Assessment) & Part 15 (Control of Hazardous Energy)",
+    shortStatute: "Alberta OHS Code Part 2",
+    regulator: "Alberta OHS",
+    summary: "Fabrication shops must keep written task hazard assessments and verifiable machine-orientation sign-offs before new operators run energized equipment. Missing safety logs invite compliance orders and WCB rate hikes.",
+    citation: "Alberta OHS Act & OHS Code Parts 2 and 15; WCB Alberta",
+    fineExposure: "Up to $10,000 CAD per day in OHS administrative penalties plus unplanned line downtime",
+    operationalTrigger: "a missing Part 2 machine hazard sign-off and lockout check for a new operator"
+  },
+  "alberta:healthcare": {
+    title: "Alberta HIA Privacy Audit & OHS Clinic Hazard Compliance",
+    statute: "Alberta Health Information Act (HIA) & Alberta OHS Code Part 2 (Workplace Hazard Assessment)",
+    shortStatute: "Alberta HIA and OHS Code Part 2",
+    regulator: "OIPC Alberta / Alberta OHS",
+    summary: "Outpatient clinics must verify staff training on HIA patient-record safeguards alongside documented OHS Part 2 clinic hazard and violence assessments. Informal front-desk onboarding risks reportable privacy breaches and OHS compliance orders.",
+    citation: "Alberta Health Information Act (HIA) & Alberta OHS Code Parts 2 and 27",
+    fineExposure: "Up to $50,000 CAD (individual) or $500,000 CAD (organization) under HIA plus daily OHS penalties",
+    operationalTrigger: "unverified patient-chart intake routing without HIA privacy or OHS orientation sign-off"
+  },
+  "alberta:trades": {
+    title: "Alberta OHS Code Part 2 Site Hazard & WCB Clearance Halt",
+    statute: "Alberta OHS Code Part 2 (Hazard Assessment) & WCB Alberta Clearance Standards",
+    shortStatute: "Alberta OHS Code Part 2",
+    regulator: "Alberta OHS / WCB Alberta",
+    summary: "Commercial trade crews require written pre-job hazard assessments, orientation records, and active WCB clearance before entering a prime contractor site. Stale or missing records lead to immediate site removal and daily penalties.",
+    citation: "Alberta OHS Code Part 2 & Alberta Employment Standards Code",
+    fineExposure: "Up to $10,000 CAD per day in OHS penalties plus general-contractor back-charges",
+    operationalTrigger: "an unverified apprentice site orientation and outdated Part 2 hazard card on an active job"
+  },
+  "alberta:professional": {
+    title: "Alberta Employment Standards Overtime & Notice Compliance Audit",
+    statute: "Alberta Employment Standards Code (Notice, Overtime Agreements & Recordkeeping)",
+    shortStatute: "Alberta Employment Standards Code",
+    regulator: "Alberta Employment Standards",
+    summary: "Advisory firms facing busy-season turnover must maintain written overtime agreements, clean payroll records, and statutory termination notice documentation. Ad-hoc HR exits trigger Employment Standards orders and back-pay claims.",
+    citation: "Alberta Employment Standards Code (RSA 2000, c E-9)",
+    fineExposure: "Mandatory unpaid overtime and statutory notice payouts plus up to $10,000 CAD administrative penalties",
+    operationalTrigger: "misapplied overtime banking and undocumented statutory termination notice terms"
+  },
+  "ontario:energy": {
+    title: "Ontario OHSA O. Reg. 297/13 Safety Awareness & WHMIS Audit",
+    statute: "Ontario OHSA (O. Reg. 297/13 Mandatory Awareness Training & WHMIS Reg. 860)",
+    shortStatute: "Ontario OHSA O. Reg. 297/13",
+    regulator: "Ontario MLITSD",
+    summary: "Ontario field service employers must verify that every technician holds mandatory OHSA safety awareness and current WHMIS records before deployment. Missing documentation triggers MLITSD orders and strips away due-diligence protection.",
+    citation: "Ontario Occupational Health and Safety Act (OHSA), O. Reg. 297/13 & Reg. 860",
+    fineExposure: "MLITSD orders and corporate OHSA maximums up to $2,000,000 CAD per offence (plus 25% surcharge)",
+    operationalTrigger: "a chemical service dispatch without verified WHMIS and O. Reg. 297/13 awareness records on file"
+  },
+  "ontario:manufacturing": {
+    title: "Ontario OHSA Awareness, WHMIS & Machine Safety Order",
+    statute: "Ontario OHSA (O. Reg. 297/13 Awareness & Reg. 851 Industrial Establishments)",
+    shortStatute: "Ontario OHSA O. Reg. 297/13 and Reg. 851",
+    regulator: "Ontario MLITSD",
+    summary: "Shop floor operators in Ontario require documented OHSA awareness training, WHMIS verification, and written machine-safety SOPs under Reg. 851. Verbal shadowing without sign-off sheets leaves the shop exposed during an inspection.",
+    citation: "Ontario OHSA, O. Reg. 297/13 & Reg. 851 (Industrial Establishments)",
+    fineExposure: "Immediate stop-work orders and corporate OHSA fines up to $2,000,000 CAD for serious violations",
+    operationalTrigger: "a missing Reg. 851 machine-guarding sign-off and O. Reg. 297/13 training record for a new operator"
+  },
+  "ontario:healthcare": {
+    title: "Ontario PHIPA Privacy Safeguard & OHSA Policy Review",
+    statute: "Ontario PHIPA (Personal Health Information Protection Act) & OHSA Workplace Violence/Awareness",
+    shortStatute: "Ontario PHIPA and OHSA",
+    regulator: "IPC Ontario / Ontario MLITSD",
+    summary: "Ontario clinics must document staff privacy training under PHIPA alongside mandatory OHSA awareness and written workplace violence policies. Rushed front-desk onboarding creates direct audit exposure across patient records and staff safety.",
+    citation: "Ontario PHIPA (2004) & Ontario OHSA O. Reg. 297/13 / Section 32.0.1",
+    fineExposure: "IPC administrative monetary penalties plus MLITSD compliance orders for missing written policies",
+    operationalTrigger: "unlogged patient-record sharing outside PHIPA protocol and missing OHSA awareness verification"
+  },
+  "ontario:trades": {
+    title: "Ontario OHSA Working-at-Heights & O. Reg. 297/13 Stop-Work",
+    statute: "Ontario OHSA (O. Reg. 297/13 Working at Heights & Worker Safety Awareness)",
+    shortStatute: "Ontario OHSA Working-at-Heights (O. Reg. 297/13)",
+    regulator: "Ontario MLITSD",
+    summary: "Commercial trade crews in Ontario must carry valid Working-at-Heights certificates and verified O. Reg. 297/13 awareness records on every site. One expired apprentice ticket can shut down an active job and trigger inspector fines.",
+    citation: "Ontario OHSA O. Reg. 297/13 & O. Reg. 213/91 (Construction Projects)",
+    fineExposure: "Inspector ticket fines, site shutdowns, and corporate OHSA maximums up to $2,000,000 CAD",
+    operationalTrigger: "dispatching an apprentice with an expired Working-at-Heights record to an elevated job site"
+  },
+  "ontario:professional": {
+    title: "Ontario ESA Written Policy & Termination Notice Review",
+    statute: "Ontario Employment Standards Act, 2000 (ESA Written Policies, Overtime & Statutory Notice)",
+    shortStatute: "Ontario Employment Standards Act (ESA)",
+    regulator: "Ontario MLITSD (Employment Standards)",
+    summary: "Ontario employers with 25 or more staff must maintain written Disconnecting from Work and Electronic Monitoring policies and meet strict ESA notice rules. Outdated HR letters create direct claim liability during busy-season turnover.",
+    citation: "Ontario Employment Standards Act, 2000 (S.O. 2000, c. 41)",
+    fineExposure: "ESA orders to pay unpaid wages and statutory notice plus Notices of Contravention ($250 to $1,000+ CAD)",
+    operationalTrigger: "stale onboarding and separation templates violating Ontario ESA written-policy and notice rules"
+  },
+  "virginia:energy": {
+    title: "Virginia VOSH Safety Orientation & OSHA 300 Recordkeeping Citation",
+    statute: "Virginia VOSH (OSHA State Plan Safety Orientation, HazCom & 29 CFR 1904 Recordkeeping)",
+    shortStatute: "Virginia VOSH safety orientation standards",
+    regulator: "Virginia DOLI / VOSH",
+    summary: "Virginia field employers operate under the VOSH State Plan, requiring documented hazard orientation, safety instruction, and accurate injury logs. Unverified onboarding invites VOSH citations and vendor safety disqualification.",
+    citation: "Virginia DOLI / VOSH State Plan & 29 CFR 1904 / 1910",
+    fineExposure: "Up to $16,652 USD per serious VOSH violation (up to $166,500 USD for willful or repeat)",
+    operationalTrigger: "an unverified VOSH hazard orientation and unlogged incident on a field service call"
+  },
+  "virginia:manufacturing": {
+    title: "Virginia VOSH Lockout/Tagout & Machine Guarding Inspection",
+    statute: "Virginia VOSH (29 CFR 1910.147 Lockout/Tagout & 1910.212 Machine Guarding)",
+    shortStatute: "Virginia VOSH Lockout/Tagout standards",
+    regulator: "Virginia DOLI / VOSH",
+    summary: "Custom fabrication plants in Virginia must prove operators completed documented Lockout/Tagout and machine-safety training before solo shifts. Relying on informal shadowing leaves no audit defense during a VOSH inspection.",
+    citation: "Virginia DOLI / VOSH State Plan (29 CFR 1910.147 and 1910.212)",
+    fineExposure: "Up to $16,652 USD per serious violation plus $16,652 USD per day for failure to abate",
+    operationalTrigger: "missing Lockout/Tagout authorization sign-off for a newly assigned shop floor operator"
+  },
+  "virginia:healthcare": {
+    title: "HIPAA Privacy/Security Training & VOSH Clinic Safety Audit",
+    statute: "HIPAA Privacy & Security Rules (45 CFR Part 164) & Virginia VOSH Exposure Control",
+    shortStatute: "HIPAA Privacy/Security and Virginia VOSH",
+    regulator: "US HHS OCR / Virginia VOSH",
+    summary: "Virginia outpatient clinics must document workforce HIPAA Privacy and Security training plus VOSH bloodborne-pathogen orientation before staff access patient records. Informal intake habits turn small front-desk errors into reportable breaches.",
+    citation: "US HHS OCR HIPAA (45 CFR 164.530) & Virginia DOLI / VOSH",
+    fineExposure: "HIPAA OCR civil monetary penalties plus VOSH serious citations up to $16,652 USD",
+    operationalTrigger: "automated chart routing to an unverified intake queue without HIPAA workforce training sign-off"
+  },
+  "virginia:trades": {
+    title: "Virginia VOSH Job-Site Safety & FLSA Overtime Review",
+    statute: "Virginia VOSH Construction Standards (29 CFR 1926) & FLSA Overtime (29 U.S.C. 207)",
+    shortStatute: "Virginia VOSH and FLSA overtime rules",
+    regulator: "Virginia DOLI / VOSH & US DOL",
+    summary: "Commercial contractors in Virginia must verify job-site safety training under VOSH 1926 and accurately track non-exempt apprentice overtime under the FLSA. Disorganized field dispatches trigger both safety citations and wage-hour back pay.",
+    citation: "Virginia DOLI / VOSH (29 CFR 1926) & US DOL Wage and Hour Division (FLSA)",
+    fineExposure: "Up to $16,652 USD per serious VOSH violation plus double back wages (liquidated damages) under FLSA",
+    operationalTrigger: "an unverified apprentice fall-protection sign-off and mislogged travel overtime on a commercial site"
+  },
+  "virginia:professional": {
+    title: "FLSA Overtime Classification & Virginia Wage Compliance Audit",
+    statute: "Federal FLSA Exempt/Non-Exempt Overtime (29 U.S.C. 207) & Virginia Wage Payment Law",
+    shortStatute: "FLSA overtime classification rules",
+    regulator: "US Department of Labor (WHD) / Virginia DOLI",
+    summary: "Advisory firms must properly classify exempt versus non-exempt associates and maintain accurate time records through peak filing seasons. Informal role descriptions and unverified overtime logs trigger costly FLSA back-wage audits.",
+    citation: "US DOL Wage and Hour Division (FLSA 29 CFR Part 541) & Virginia Code 40.1-29",
+    fineExposure: "2 to 3 years of unpaid overtime plus equal liquidated damages and statutory penalties",
+    operationalTrigger: "misclassified non-exempt associate overtime hours during peak quarterly filing deadlines"
+  },
+  "texas:energy": {
+    title: "Federal OSHA HazCom Field Citation & TWC Separation Audit",
+    statute: "Federal OSHA Hazard Communication (29 CFR 1910.1200) & TWC Payday Law",
+    shortStatute: "Federal OSHA HazCom and TWC rules",
+    regulator: "Federal OSHA / Texas Workforce Commission (TWC)",
+    summary: "Texas field crews must maintain verifiable OSHA HazCom and site-safety orientation records alongside disciplined TWC wage and separation files. Missing safety logs stall oilfield contracts while sloppy exits trigger TWC wage claims.",
+    citation: "Federal OSHA 29 CFR 1910.1200 & Texas Labor Code Chapter 61 (Texas Payday Law)",
+    fineExposure: "Up to $16,550 USD per serious OSHA violation plus TWC wage-claim administrative penalties",
+    operationalTrigger: "a missing OSHA 1910.1200 HazCom training verification on a chemical service dispatch"
+  },
+  "texas:manufacturing": {
+    title: "Federal OSHA Machine Safety & HazCom Compliance Inspection",
+    statute: "Federal OSHA General Industry Standards (29 CFR 1910.1200 HazCom & 1910.147 LOTO)",
+    shortStatute: "Federal OSHA 29 CFR 1910",
+    regulator: "Federal OSHA",
+    summary: "Texas custom fabricators must document operator training on chemical hazards, lockout procedures, and machine guarding before solo floor shifts. Tribal knowledge turns a single near-miss into a multi-item federal OSHA citation.",
+    citation: "Federal OSHA 29 CFR 1910.147 and 1910.1200 & TWC Employer Handbook",
+    fineExposure: "Up to $16,550 USD per serious OSHA violation (up to $165,514 USD willful or repeat)",
+    operationalTrigger: "an unverified HazCom and lockout checklist for a second-shift machine operator"
+  },
+  "texas:healthcare": {
+    title: "HIPAA Privacy/Security Breach Risk & OSHA Clinic Exposure Audit",
+    statute: "HIPAA Privacy & Security Rules (45 CFR Part 164) & Federal OSHA Bloodborne Pathogens (1910.1030)",
+    shortStatute: "HIPAA Privacy/Security and OSHA 1910.1030",
+    regulator: "US HHS OCR / Federal OSHA",
+    summary: "Texas outpatient clinics must keep dated HIPAA workforce training certificates and OSHA exposure-control records for every front-desk and clinical hire. High front-desk turnover without SOP gates leaves patient charts and billing exposed.",
+    citation: "US HHS OCR HIPAA (45 CFR Part 164) & Federal OSHA 29 CFR 1910.1030",
+    fineExposure: "HIPAA OCR civil penalties plus Federal OSHA citations up to $16,550 USD per serious violation",
+    operationalTrigger: "an unverified EHR billing export and missing HIPAA workforce training log for a new hire"
+  },
+  "texas:trades": {
+    title: "Federal OSHA 1926 Site Safety & TWC 6-Day Final Wage Compliance",
+    statute: "Federal OSHA Construction Standards (29 CFR 1926) & Texas Payday Law (Tex. Lab. Code 61.014)",
+    shortStatute: "Federal OSHA 1926 and TWC Payday Law",
+    regulator: "Federal OSHA / Texas Workforce Commission (TWC)",
+    summary: "Texas commercial trade firms face federal OSHA job-site safety enforcement plus strict TWC Payday Law deadlines requiring final wages within 6 calendar days of an involuntary discharge. Disorganized onboarding and exits create dual compliance risk.",
+    citation: "Federal OSHA 29 CFR 1926 & Texas Labor Code Chapter 61 (TWC Payday Law)",
+    fineExposure: "Up to $16,550 USD per serious OSHA violation plus TWC wage penalties and UI tax hikes",
+    operationalTrigger: "an unverified OSHA 1926 site orientation and late TWC separation wage documentation"
+  },
+  "texas:professional": {
+    title: "TWC Payday Law Separation Audit & FLSA Overtime Review",
+    statute: "Texas Workforce Commission (TWC) Payday Law (Tex. Lab. Code Ch. 61) & Federal FLSA",
+    shortStatute: "TWC Payday Law and FLSA",
+    regulator: "Texas Workforce Commission (TWC) / US DOL",
+    summary: "Texas advisory firms must deliver final wages within 6 calendar days of an involuntary discharge under the Texas Payday Law and keep clear FLSA time and separation records for TWC unemployment claims. Ad-hoc HR processes invite preventable disputes.",
+    citation: "Texas Labor Code Chapter 61 (TWC Payday Law) & US DOL FLSA (29 U.S.C. 207)",
+    fineExposure: "TWC unpaid-wage penalties, higher UI tax rates, and FLSA double back-wage liability",
+    operationalTrigger: "undocumented separation terms and missed TWC 6-day final-wage and overtime reconciliation"
+  }
+};
+
+const WORKER_NAME_SETS = {
+  energy: [
+    "Dale Kowalski", "Priya Nair", "Marcus Vance", "Tessa Lindholm", "Carlos Mendez", "Hannah Bouchard",
+    "Devon Brooks", "Aisha Farah", "Brett Halvorsen", "Keiko Tanaka", "Jordan Alvarez", "Nolan Beaulieu",
+    "Samira Haddad", "Caleb Whitmore", "Rory Callahan", "Mei-Ling Zhou", "Trevor Okafor", "Kendra Paulson"
+  ],
+  manufacturing: [
+    "Frank Castellano", "Sunita Patel", "Gavin Mercer", "Elena Morales", "Derrick Cho", "Laura St-Pierre",
+    "Omar Al-Mansoor", "Rachel Zimmer", "Troy Henderson", "Nadia Kowalczyk", "Victor Ramos", "Chloe Tremblay",
+    "Isaac Mensah", "Brianna Novak", "Shane McAllister", "Yuki Sato", "Mateo Delgado", "Holly Carpenter"
+  ],
+  healthcare: [
+    "Diane Gallagher", "Amir Rahimi", "Sonia Alvarez", "Grace Osei", "Kevin Pham", "Melissa Dubois",
+    "Daniela Cruz", "Tariq Hassan", "Erin Kowal", "Maya Subramanian", "Noah Goldstein", "Camille Roy",
+    "Jasmine Washington", "Lucas Fernandez", "Avery Sinclair", "Hana Kim", "Benny Morales", "Claire Bennett"
+  ],
+  trades: [
+    "Ray Pelletier", "Miguel Ortiz", "Kelsey MacLeod", "Andre Baptiste", "Connor Walsh", "Fatima Zahra",
+    "Luke Deschamps", "Vince Romano", "Sienna Park", "Garrett Boone", "Darius Cole", "Mackenzie Reid",
+    "Owen Takahashi", "Beatriz Silva", "Cody Henderson", "Noor Al-Khaled", "Wyatt Jensen", "Talia Romano"
+  ],
+  professional: [
+    "Claire Thornton", "Rohan Kulkarni", "Natalie Gagnon", "David Park", "Sophia Alvarez", "Malcolm Reid",
+    "Ananya Iyer", "Gregory Weiss", "Leah Morrison", "Kenji Watanabe", "Rebecca Morales", "Ethan Lefebvre",
+    "Zara Okonkwo", "Patrick Flynn", "Chloe Lin", "Samuel Osei", "Audrey Bennett", "Liam Kaczmarek"
+  ]
+};
+
+function buildWorkerRoster(industry, heroRole, newHireRole) {
+  const names = WORKER_NAME_SETS[industry.key] || WORKER_NAME_SETS.energy;
+  const supporting = industry.supportingRoles;
+  const tenurePattern = [
+    82, 54, 46, 39, 34, 29,
+    24, 21, 18, 15, 13, 10,
+    8, 7, 5, 4, 3, 2
+  ];
+
+  return names.map(function (name, idx) {
+    const id = idx + 1;
+    const isHero = id === 1;
+    const isNewHire = id >= 12;
+    const tenureMonths = tenurePattern[idx];
+    let role = newHireRole;
+    let tier = "new_hire";
+    let stage = tenureMonths <= 3 ? "Onboarding & Orientation" : "Training & Development";
+
+    if (isHero) {
+      role = heroRole;
+      tier = "hero";
+      stage = "Retention & Engagement";
+    } else if (!isNewHire) {
+      role = supporting[idx % supporting.length];
+      tier = "core";
+      stage = tenureMonths >= 30 ? "Retention & Engagement" : "Performance & Growth";
+    }
+
+    return {
+      id: id,
+      name: name,
+      role: role,
+      isHero: isHero,
+      tenureMonths: tenureMonths,
+      tier: tier,
+      stage: stage
+    };
+  });
+}
+
+function buildCompanyContext(industryKey, regionKey, customOverrides) {
+  const overrides = customOverrides || {};
+  const industry = INDUSTRIES[industryKey] || INDUSTRIES.energy;
+  const region = REGIONS[regionKey] || REGIONS.alberta;
+
+  const companyName = overrides.companyName || industry.defaultCompanyName;
+  const headcount = Number(overrides.headcount || industry.defaultHeadcount);
+  const avgSalary = Number(overrides.avgSalary || industry.avgSalary);
+  const replacementMult = Number(overrides.replacementMult || industry.replacementMult);
+  const baseChurn = Number(overrides.baseChurn !== undefined ? overrides.baseChurn : industry.baseChurn);
+  const rampMonths = Number(overrides.rampMonths || industry.rampMonths);
+  const heroRole = overrides.heroRole || industry.heroRole;
+  const newHireRole = overrides.newHireRole || industry.newHireRole;
+
+  const rawTools = Array.isArray(overrides.tools) && overrides.tools.length > 0
+    ? overrides.tools
+    : industry.tools;
+  const tools = [
+    rawTools[0] || industry.tools[0],
+    rawTools[1] || industry.tools[1],
+    rawTools[2] || industry.tools[2]
+  ];
+  const tool0 = tools[0];
+  const tool1 = tools[1];
+  const tool2 = tools[2];
+
+  const workers = buildWorkerRoster(industry, heroRole, newHireRole);
+  const hero = workers[0];
+  const midStaffExit = workers[4];
+  const newHireExit = workers[14];
+  const newHireThriving = workers[15];
+
+  const complianceKey = region.key + ":" + industry.key;
+  const complianceShock = COMPLIANCE_MATRIX[complianceKey] || COMPLIANCE_MATRIX["alberta:energy"];
+
+  const replacementCostPerWorker = Math.round(avgSalary * replacementMult);
+  const baselineAnnualDepartures = Math.max(1, Math.round(headcount * baseChurn));
+  const baselineAnnualTurnoverCost = baselineAnnualDepartures * replacementCostPerWorker;
+
+  const aiFailureTrace = [
+    {
+      step: 1,
+      phase: "Scrape Conflicting Notes",
+      title: "Agent reads undocumented SOP fragments",
+      systemSource: tool0 + " + " + tool1 + " + " + tool2,
+      detail: "Dropped onto " + companyName + " before SOP cleanup, the AI agent pulls stale notes from " + tool0 + ", unverified records in " + tool1 + ", and conflicting handoffs in " + tool2 + ".",
+      impact: "No single source of truth for " + industry.workflowContext
+    },
+    {
+      step: 2,
+      phase: "Unverified Compliance Trigger",
+      title: "Agent bypasses " + complianceShock.shortStatute,
+      systemSource: tool2 + " auto-routing",
+      detail: "Treating old tribal shortcuts as rules, the agent auto-clears a workflow step containing " + complianceShock.operationalTrigger + ", violating " + complianceShock.statute + ".",
+      impact: "Exposure: " + complianceShock.fineExposure
+    },
+    {
+      step: 3,
+      phase: "Operational / Client Halt",
+      title: "Audit flag freezes active delivery",
+      systemSource: complianceShock.regulator + " / Client Check",
+      detail: industry.aiHaltConsequence,
+      impact: "Immediate schedule stall and rework backlog"
+    },
+    {
+      step: 4,
+      phase: "3x Cleanup on the Hero",
+      title: "Automation pauses and dumps rework on " + hero.name,
+      systemSource: heroRole + " Escalation Queue",
+      detail: "Leadership shuts off the agent and hands 3x manual audit cleanup directly to " + hero.name + " (" + heroRole + "), pulling them off coaching every " + newHireRole + " and pushing burnout past the breaking point.",
+      impact: "Hero overload + stalled onboarding across the team"
+    }
+  ];
+
+  const causalExitInterviews = {
+    hero_burnout: {
+      causeCode: "hero_burnout",
+      label: "Veteran Hero Burnout",
+      speakerName: hero.name,
+      speakerRole: heroRole,
+      stage: "Retention & Engagement",
+      quote: "I spent twenty hours a week fixing handoffs across " + tool0 + " and " + tool2 + " because nobody wrote down the process before adding automation. I care about this crew, but I cannot train every " + newHireRole + " and rescue " + complianceShock.shortStatute + " paperwork alone."
+    },
+    onboarding_gap: {
+      causeCode: "onboarding_gap",
+      label: "Onboarding & SOP Gap",
+      speakerName: newHireExit.name,
+      speakerRole: newHireRole,
+      stage: "Onboarding & Orientation",
+      quote: "Every time I asked how to log work in " + tool1 + " or " + tool2 + ", two people gave me opposite answers and told me to wait for the " + heroRole + ". After two months of guessing on " + complianceShock.shortStatute + " steps, I took a role somewhere with real training."
+    },
+    compliance_pressure: {
+      causeCode: "compliance_pressure",
+      label: "Compliance & Process Chaos",
+      speakerName: midStaffExit.name,
+      speakerRole: midStaffExit.role,
+      stage: "Transition or Departure",
+      quote: "Nothing connected our " + tool0 + " files to " + complianceShock.shortStatute + ", so every check felt like a Friday-night fire drill. When the " + heroRole + " burned out and blame landed on the floor instead of the missing SOPs, I gave notice."
+    }
+  };
+
+  const thrivingPulseQuotes = [
+    {
+      id: "culture_and_sops",
+      speakerName: newHireThriving.name,
+      speakerRole: newHireRole,
+      stage: "Onboarding & Training",
+      metricHighlight: "40% to 12% early churn reduction",
+      quote: "The pre-technical culture screen matched me to a team that fits, mirroring Ron's 40% to 12% turnover turnaround. Having a clear 30-60-90 SOP checklist for " + tool2 + " and " + complianceShock.shortStatute + " meant I worked safely in week two without interrupting the " + heroRole + " all day."
+    },
+    {
+      id: "tools_and_zero_layoffs",
+      speakerName: hero.name,
+      speakerRole: heroRole,
+      stage: "Performance & Retention",
+      metricHighlight: "5% to 40% software use, zero layoffs",
+      quote: "Once we standardized our steps and unlocked " + tool0 + " and " + tool1 + " from 5% to 40% of what we already pay for, the constant fire drills disappeared. Nobody lost a job: we put those reclaimed hours straight into coaching every " + newHireRole + " and growing client capacity."
+    }
+  ];
+
+  const readinessMap = {
+    red: {
+      tier: "RED",
+      phase: "People First",
+      partner: "P&A Alliance / Action Consultants",
+      headline: "Stabilize hiring fit, role clarity, and leadership habits before touching automation.",
+      items: [
+        "Add a pre-technical cultural and values screen for " + newHireRole + " hiring (modeled on Action Consultants' 40% to 12% churn reduction).",
+        "Break hero dependency by documenting tribal knowledge held by " + hero.name + " (" + heroRole + ") into shared role scorecards.",
+        "Run 30-60-90 check-ins and supervisor coaching so new hires get clear feedback instead of hallway guesswork."
+      ]
+    },
+    amber: {
+      tier: "AMBER",
+      phase: "Systems & Existing Tools First",
+      partner: "P&A Alliance SOP & Systems Rollout",
+      headline: "Write plain-language SOPs and unlock existing software from 5% to 40% utilization.",
+      items: [
+        "Build simple, step-by-step onboarding and training checklists for " + industry.workflowContext + ".",
+        "Embed " + complianceShock.shortStatute + " verification gates directly inside " + tool0 + ", " + tool1 + ", and " + tool2 + " with zero new software licenses.",
+        "Track 90-day competency sign-offs and clean separation documentation to eliminate " + complianceShock.regulator + " audit surprises."
+      ]
+    },
+    green: {
+      tier: "GREEN",
+      phase: "Agent-Ready After Stabilization",
+      partner: "Ionic Innovate / Process Genesis",
+      headline: "Deploy scoped AI agents only on verified, human-owned workflows with zero layoffs.",
+      items: [
+        "Map stabilized workflows in Process Genesis to verify clean inputs across " + tool0 + ", " + tool1 + ", and " + tool2 + ".",
+        "Introduce targeted automation for " + industry.agentTargetWorkflow + ".",
+        "Reinvest reclaimed admin hours into coaching " + newHireRole + " staff, strengthening client retention, and scaling revenue."
+      ]
+    }
+  };
+
+  const sources = [
+    region.laborBenchmarkCitation + ".",
+    "SHRM (2024/2025): Talent Access and Employee Replacement Cost Benchmarks (1.0x to 1.5x+ annual salary for skilled SMB roles).",
+    region.statutoryCitation + ".",
+    "P&A Alliance / Action Consultants Field Benchmark: pre-technical cultural screening reduced annual client turnover from 40% to 12%."
+  ];
+
+  return {
+    industryKey: industry.key,
+    regionKey: region.key,
+    industryName: industry.name,
+    industryShortName: industry.shortName,
+    regionName: region.name,
+    regionShortName: region.shortName,
+    country: region.country,
+    currency: region.currency,
+    currencySymbol: region.currencySymbol,
+    companyName: companyName,
+    headcount: headcount,
+    avgSalary: avgSalary,
+    replacementMult: replacementMult,
+    baseChurn: baseChurn,
+    rampMonths: rampMonths,
+    tools: tools,
+    heroRole: heroRole,
+    newHireRole: newHireRole,
+    workflowContext: industry.workflowContext,
+    statutoryAnchors: region.statutoryAnchors,
+    replacementCostPerWorker: replacementCostPerWorker,
+    baselineAnnualDepartures: baselineAnnualDepartures,
+    baselineAnnualTurnoverCost: baselineAnnualTurnoverCost,
+    workers: workers,
+    hero: hero,
+    complianceShock: complianceShock,
+    aiFailureTrace: aiFailureTrace,
+    causalExitInterviews: causalExitInterviews,
+    thrivingPulseQuotes: thrivingPulseQuotes,
+    readinessMap: readinessMap,
+    sources: sources
+  };
+}
+
+
+/* ===== SIMULATION & MONTE CARLO ENGINE ===== */
+/* ============================================================================
+ * Worker Lifecycle Split-Reality Simulation & Monte Carlo Engine
+ * P&A Alliance Inc. (Paterson Consulting + Action Consultants) - Team 6
+ *
+ * Self-contained pure ES6+ module (zero external dependencies) ready to embed
+ * directly inside a local HTML <script> block.
+ *
+ * Exposed global functions (+ WorkerSimEngine namespace):
+ *   1. parseCustomBusiness(inputText, defaultIndustryKey, defaultRegionKey)
+ *   2. runSplitSimulation(config, interventions)
+ *   3. runMonteCarloSavings(config, interventions, trials = 100)
+ * ========================================================================== */
+
+const WorkerSimEngine = (() => {
+  'use strict';
+
+  // --------------------------------------------------------------------------
+  // 1. Domain Metadata, Deterministic Roster & Numeric Guardrails
+  // --------------------------------------------------------------------------
+
+  const WORKER_NAMES = [
+    'Marcus Vance', 'Elena Rostova', 'Devon Brooks',
+    'Priya Patel', 'Tyler Kowalski', 'Hannah Chen',
+    'Carlos Mendez', 'Sarah Jenkins', 'Liam O\'Connor',
+    'Aisha Mohamed', 'Noah Lindqvist', 'Maya Alvarez',
+    'Jordan Kim', 'Claire Beaumont', 'Samir Haddad',
+    'Tessa Gallagher', 'Owen Mercer', 'Keiko Takahashi'
+  ];
+
+  const INDUSTRY_META = {
+    energy: {
+      label: 'Energy & Field Ops',
+      defaultHeroRole: 'Senior Field Supervisor',
+      defaultCoreRole: 'Field Operator',
+      defaultNewHireRole: 'Junior Field Tech'
+    },
+    manufacturing: {
+      label: 'Manufacturing & Fabrication',
+      defaultHeroRole: 'Lead Shop Foreman',
+      defaultCoreRole: 'Fabricator / Machinist',
+      defaultNewHireRole: 'Shop Apprentice'
+    },
+    healthcare: {
+      label: 'Healthcare & Clinics',
+      defaultHeroRole: 'Lead Clinical Coordinator',
+      defaultCoreRole: 'Licensed Clinician',
+      defaultNewHireRole: 'Clinical Tech'
+    },
+    trades: {
+      label: 'Skilled Trades & Construction',
+      defaultHeroRole: 'Master Journeyman',
+      defaultCoreRole: 'Service Technician',
+      defaultNewHireRole: 'Field Apprentice'
+    },
+    professional: {
+      label: 'Professional Services',
+      defaultHeroRole: 'Senior Client Manager',
+      defaultCoreRole: 'Operations Associate',
+      defaultNewHireRole: 'Junior Analyst'
+    }
+  };
+
+  const REGION_META = {
+    alberta: { label: 'Alberta', complianceBody: 'Alberta OHS & Employment Standards' },
+    ontario: { label: 'Ontario', complianceBody: 'Ontario ESA & WSIB' },
+    virginia: { label: 'Virginia', complianceBody: 'Virginia VOSH & DOL' },
+    texas: { label: 'Texas', complianceBody: 'Texas TWC & OSHA' }
+  };
+
+  function clamp(val, min, max) {
+    if (!Number.isFinite(val)) return min;
+    return val < min ? min : (val > max ? max : val);
+  }
+
+  function safePositive(val, fallback, min, max) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return clamp(fallback, min, max);
+    return clamp(n, min, max);
+  }
+
+  // Accepts either decimal (0.36) or whole percentage (36) cleanly
+  function normalizeRate(val, fallback, min, max) {
+    const raw = Number(val);
+    if (!Number.isFinite(raw) || raw <= 0) return clamp(fallback, min, max);
+    const asDecimal = raw > 1.0 ? raw / 100 : raw;
+    return clamp(asDecimal, min, max);
+  }
+
+  function round1(val) {
+    return Math.round((Number.isFinite(val) ? val : 0) * 10) / 10;
+  }
+
+  function roundInt(val) {
+    return Math.round(Number.isFinite(val) ? val : 0);
+  }
+
+  // FNV-1a 32-bit string hash for deterministic Monte Carlo seeding
+  function hashString(str) {
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  // Fast, reproducible Mulberry32 PRNG
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function next() {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Fast Irwin-Hall standard normal approximation (zero Math.log/cos overhead)
+  function randNormal(rng) {
+    return (rng() + rng() + rng() + rng() + rng() + rng() - 3.0) * 1.41421356;
+  }
+
+  function percentile(sortedArr, p) {
+    const len = sortedArr.length;
+    if (len === 0) return 0;
+    const idx = clamp((p / 100) * (len - 1), 0, len - 1);
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    return lo === hi ? sortedArr[lo] : sortedArr[lo] + (sortedArr[hi] - sortedArr[lo]) * (idx - lo);
+  }
+
+  function sanitizeConfig(config) {
+    const c = config && typeof config === 'object' ? config : {};
+    const industryKey = INDUSTRY_META[c.industryKey] ? c.industryKey : 'manufacturing';
+    const regionKey = REGION_META[c.regionKey] ? c.regionKey : 'alberta';
+    const meta = INDUSTRY_META[industryKey];
+
+    const headcount = Math.round(safePositive(c.headcount, 58, 12, 300));
+    const avgSalary = Math.round(safePositive(c.avgSalary, 65000, 30000, 250000));
+    const replacementMult = safePositive(c.replacementMult, 0.45, 0.15, 2.0);
+    const baseChurn = normalizeRate(c.baseChurn, 0.34, 0.06, 0.75);
+    const rampMonths = safePositive(c.rampMonths, 5, 1, 12);
+    const baseToolUtil = normalizeRate(c.baseToolUtil, 0.05, 0.02, 0.50);
+    const regionComplianceMonth = Math.round(safePositive(c.regionComplianceMonth, 8, 4, 11));
+
+    const tools = Array.isArray(c.tools) && c.tools.length > 0
+      ? c.tools.filter(t => typeof t === 'string' && t.trim().length > 0).slice(0, 6)
+      : ['Microsoft 365', 'QuickBooks'];
+
+    return {
+      industryKey,
+      regionKey,
+      headcount,
+      avgSalary,
+      replacementMult,
+      baseChurn,
+      rampMonths,
+      baseToolUtil,
+      heroRole: (typeof c.heroRole === 'string' && c.heroRole.trim()) ? c.heroRole.trim() : meta.defaultHeroRole,
+      coreRole: (typeof c.coreRole === 'string' && c.coreRole.trim()) ? c.coreRole.trim() : meta.defaultCoreRole,
+      newHireRole: (typeof c.newHireRole === 'string' && c.newHireRole.trim()) ? c.newHireRole.trim() : meta.defaultNewHireRole,
+      tools,
+      regionComplianceMonth
+    };
+  }
+
+  function sanitizeInterventions(interventions) {
+    const iv = interventions && typeof interventions === 'object' ? interventions : {};
+    return {
+      culturalScreen: iv.culturalScreen !== undefined ? Boolean(iv.culturalScreen) : true,
+      criticalZoneSOPs: iv.criticalZoneSOPs !== undefined ? Boolean(iv.criticalZoneSOPs) : true,
+      existingToolsUnlock: iv.existingToolsUnlock !== undefined ? Boolean(iv.existingToolsUnlock) : true,
+      boundedAI: iv.boundedAI !== undefined ? Boolean(iv.boundedAI) : true
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 2. Export 1: parseCustomBusiness(inputText, defaultIndustryKey, defaultRegionKey)
+  // --------------------------------------------------------------------------
+
+  const INDUSTRY_KEYWORDS = {
+    healthcare: [
+      { re: /\b(?:vet|veterinary|animal hospital|pet clinic|vet tech|vet techs|veterinarian)\b/i, w: 4 },
+      { re: /\b(?:dental|dentist|orthodont|hygienist|periodont|endodont)\b/i, w: 4 },
+      { re: /\b(?:clinic|medical|healthcare|health care|hospital|patient|patients|nursing|nurse|nurses|clinician|pharmacy|physio|chiro|optometr|hospice|senior care|home care|urgent care|practice)\b/i, w: 3 }
+    ],
+    trades: [
+      { re: /\b(?:plumbing|plumber|plumbers|hvac|electrical|electrician|electricians|roofing|roofer|carpentry|carpenter|mechanical contractor|general contractor)\b/i, w: 4 },
+      { re: /\b(?:construction|contractor|trades|skilled trades|journeyman|journeymen|apprentice|apprentices|service van|field service|home service|dispatch|dispatcher|excavation|landscaping|framing|drywall|remodel)\b/i, w: 3 }
+    ],
+    manufacturing: [
+      { re: /\b(?:welding|welder|welders|fabrication|fabricator|machine shop|machining|machinist|machinists|cnc|glazing|glazier|glass shop|millwork|cabinetry|foundry|injection molding)\b/i, w: 4 },
+      { re: /\b(?:manufacturing|factory|plant|assembly|shop floor|metal shop|steel|packaging|warehouse|production line|industrial shop|print shop|food processing|sawmill|shop)\b/i, w: 2.5 }
+    ],
+    energy: [
+      { re: /\b(?:oilfield|oil & gas|oil and gas|petroleum|pipeline|drilling|wellsite|wireline|refinery|upstream|midstream|solar|wind farm|renewable energy)\b/i, w: 4 },
+      { re: /\b(?:energy|utility|utilities|field ops|oil|natural gas|power grid|mining|geotech|environmental services|compression|rig)\b/i, w: 3 }
+    ],
+    professional: [
+      { re: /\b(?:accounting|accountant|accountants|cpa|bookkeeping|law firm|legal|attorney|attorneys|paralegal|consulting|consultancy|financial advisory|wealth management)\b/i, w: 4 },
+      { re: /\b(?:finance|insurance|brokerage|architecture|engineering firm|marketing agency|agency|msp|it services|recruiting|staffing|real estate|property management|audit|tax firm)\b/i, w: 3 }
+    ]
+  };
+
+  const REGION_KEYWORDS = {
+    alberta: [
+      /\b(?:alberta|calgary|edmonton|medicine hat|red deer|lethbridge|fort mcmurray|grande prairie|airdrie|banff|canmore|yyc|yeg|wcb alberta)\b/i,
+      /(?:,\s*|\bin\s+)AB\b/
+    ],
+    ontario: [
+      /\b(?:ontario|toronto|ottawa|mississauga|hamilton|kitchener|waterloo|windsor|markham|brampton|london,?\s*on|gta|yyz|wsib)\b/i,
+      /,\s*ON\b/ // Case-sensitive comma guard prevents matching English preposition "on"
+    ],
+    virginia: [
+      /\b(?:virginia|richmond|charlottesville|northern virginia|nova|arlington|alexandria|fairfax|norfolk|virginia beach|roanoke|lynchburg|tysons|loudoun|vosh)\b/i,
+      /(?:,\s*|\bin\s+)VA\b/
+    ],
+    texas: [
+      /\b(?:texas|austin|houston|dallas|san antonio|fort worth|dfw|el paso|plano|midland|odessa|lubbock|corpus christi|waco|twc)\b/i,
+      /(?:,\s*|\bin\s+)TX\b/
+    ]
+  };
+
+  const TOOL_PATTERNS = [
+    { re: /\b(?:microsoft\s*365|ms\s*365|m365|office\s*365|o365)\b/i, name: 'Microsoft 365' },
+    { re: /\bsharepoint\b/i, name: 'SharePoint' },
+    { re: /\b(?:microsoft\s*teams|ms\s*teams)\b/i, name: 'Microsoft Teams' },
+    { re: /\b(?:excel|spreadsheets?)\b/i, name: 'Excel' },
+    { re: /\b(?:quickbooks|qbo)\b/i, name: 'QuickBooks' },
+    { re: /\bxero\b/i, name: 'Xero' },
+    { re: /\b(?:timberline|sage\s*300)\b/i, name: 'Sage Timberline' },
+    { re: /\bsage(?:\s*50|\s*intacct)?\b/i, name: 'Sage' },
+    { re: /\bsap\b/i, name: 'SAP' },
+    { re: /\bnetsuite\b/i, name: 'NetSuite' },
+    { re: /\bbluebeam\b/i, name: 'Bluebeam' },
+    { re: /\bprocore\b/i, name: 'Procore' },
+    { re: /\bbuildertrend\b/i, name: 'Buildertrend' },
+    { re: /\bcornerstone\b/i, name: 'Cornerstone' },
+    { re: /\bezyvet\b/i, name: 'ezyVet' },
+    { re: /\bavimark\b/i, name: 'AVImark' },
+    { re: /\bidexx\b/i, name: 'IDEXX' },
+    { re: /\bepic\b/i, name: 'Epic' },
+    { re: /\bathena(?:health)?\b/i, name: 'Athenahealth' },
+    { re: /\bdentrix\b/i, name: 'Dentrix' },
+    { re: /\bjane\s*app\b/i, name: 'Jane App' },
+    { re: /\bservicetitan\b/i, name: 'ServiceTitan' },
+    { re: /\bjobber\b/i, name: 'Jobber' },
+    { re: /\bhousecall\s*pro\b/i, name: 'Housecall Pro' },
+    { re: /\bfieldedge\b/i, name: 'FieldEdge' },
+    { re: /\bsalesforce\b/i, name: 'Salesforce' },
+    { re: /\bhubspot\b/i, name: 'HubSpot' },
+    { re: /\bslack\b/i, name: 'Slack' },
+    { re: /\b(?:google\s*workspace|g\s*suite)\b/i, name: 'Google Workspace' },
+    { re: /\bnotion\b/i, name: 'Notion' },
+    { re: /\basana\b/i, name: 'Asana' },
+    { re: /\bmonday(?:\.com)?\b/i, name: 'Monday.com' },
+    { re: /\bjira\b/i, name: 'Jira' },
+    { re: /\bautocad\b/i, name: 'AutoCAD' },
+    { re: /\bsolidworks\b/i, name: 'SolidWorks' },
+    { re: /\bbamboohr\b/i, name: 'BambooHR' },
+    { re: /\bgusto\b/i, name: 'Gusto' },
+    { re: /\badp\b/i, name: 'ADP' },
+    { re: /\bdayforce\b/i, name: 'Dayforce' },
+    { re: /\bclio\b/i, name: 'Clio' },
+    { re: /\bkarbon\b/i, name: 'Karbon' },
+    { re: /\b(?:chatgpt|copilot|claude)\b/i, name: 'Generic AI Tools' }
+  ];
+
+  const ROLE_PATTERNS = [
+    { re: /\b(?:vet\s*techs?|veterinary\s*technicians?)\b/i, label: 'Vet Techs' },
+    { re: /\b(?:dental\s*hygienists?|hygienists?)\b/i, label: 'Dental Hygienists' },
+    { re: /\b(?:dental\s*assistants?)\b/i, label: 'Dental Assistants' },
+    { re: /\b(?:nurses?|rns?|lpns?)\b/i, label: 'Nurses' },
+    { re: /\b(?:clinicians?|therapists?)\b/i, label: 'Clinicians' },
+    { re: /\b(?:apprentices?)\b/i, label: 'Apprentices' },
+    { re: /\b(?:journeymen|journeypersons?)\b/i, label: 'Journeymen' },
+    { re: /\b(?:hvac\s*techs?|hvac\s*technicians?)\b/i, label: 'HVAC Techs' },
+    { re: /\b(?:service\s*techs?|service\s*technicians?)\b/i, label: 'Service Techs' },
+    { re: /\b(?:field\s*techs?|field\s*technicians?|field\s*operators?)\b/i, label: 'Field Techs' },
+    { re: /\b(?:plumbers?)\b/i, label: 'Plumbers' },
+    { re: /\b(?:electricians?)\b/i, label: 'Electricians' },
+    { re: /\b(?:welders?)\b/i, label: 'Welders' },
+    { re: /\b(?:machinists?|cnc\s*operators?)\b/i, label: 'Machinists' },
+    { re: /\b(?:fabricators?)\b/i, label: 'Fabricators' },
+    { re: /\b(?:glaziers?)\b/i, label: 'Glaziers' },
+    { re: /\b(?:dispatchers?)\b/i, label: 'Dispatchers' },
+    { re: /\b(?:estimators?)\b/i, label: 'Estimators' },
+    { re: /\b(?:foremen|foreman|superintendents?)\b/i, label: 'Foremen' },
+    { re: /\b(?:accountants?|cpas?|bookkeepers?)\b/i, label: 'Accountants' },
+    { re: /\b(?:paralegals?)\b/i, label: 'Paralegals' },
+    { re: /\b(?:associates?|consultants?|analysts?)\b/i, label: 'Associates' },
+    { re: /\b(?:technicians?|techs?)\b/i, label: 'Technicians' },
+    { re: /\b(?:operators?|assemblers?)\b/i, label: 'Operators' },
+    { re: /\b(?:drivers?)\b/i, label: 'Drivers' }
+  ];
+
+  function extractHeadcount(text) {
+    // Strip product numbers, durations, currency, and percentages before scanning for headcount
+    const cleaned = text
+      .replace(/\b(?:microsoft|ms|office)\s*365\b/gi, '')
+      .replace(/\b(?:m365|o365|24\/7|sage\s*(?:50|100|300))\b/gi, '')
+      .replace(/\$\s*[\d,.]+\s*[kmb]?/gi, '')
+      .replace(/\b\d+\s*%/g, '')
+      .replace(/\b\d+\s*[--]?\s*(?:days?|weeks?|months?|years?|yrs?|hours?|hrs?)\b/gi, '');
+
+    const patterns = [
+      /\b(\d{1,4})\s*[--]?\s*(?:[a-z]+\s+)?(?:person|people|employee|employees|staff|worker|workers|member|members|headcount|fte|ftes|tech|techs|technician|technicians|clinician|clinicians|nurse|nurses|hygienist|hygienists|machinist|machinists|welder|welders|plumber|plumbers|electrician|electricians|crew|associates|consultants|accountants|operators|drivers)\b/i,
+      /\b(?:team|company|firm|shop|clinic|practice|crew|office|business|plant|warehouse|group|staff)\s+(?:of|with)\s+(?:about|around|roughly|~)?\s*(\d{1,4})\b/i,
+      /\b(?:employ|employing|have|has|with|running)\s+(?:about|around|roughly|~)?\s*(\d{1,4})\s+(?:full[- ]time|part[- ]time|total)?\s*(?:people|staff|employees|workers|folks|techs|crew|members)\b/i
+    ];
+
+    for (let i = 0; i < patterns.length; i++) {
+      const m = cleaned.match(patterns[i]);
+      if (m && m[1]) {
+        const val = parseInt(m[1], 10);
+        if (Number.isFinite(val) && val >= 2) {
+          return { found: true, value: Math.round(clamp(val, 12, 300)) };
+        }
+      }
+    }
+    return { found: false, value: null };
+  }
+
+  function extractPainNote(text) {
+    let m = text.match(/burn(?:ing)?\s*out\s+(?:in|within|after)\s+(\d+)\s*[--]?\s*(days?|weeks?|months?|years?)/i);
+    if (m) return `${m[1]}-${m[2].replace(/s$/i, '').toLowerCase()} burnout`;
+
+    m = text.match(/(?:quit(?:ting)?|leav(?:e|ing)|churn(?:ing)?)\s+(?:in|within|after)\s+(\d+)\s*[--]?\s*(days?|weeks?|months?|years?)/i);
+    if (m) return `${m[1]}-${m[2].replace(/s$/i, '').toLowerCase()} early exits`;
+
+    m = text.match(/(\d{1,2})\s*%\s*(?:annual\s*)?(?:turnover|churn|attrition)/i);
+    if (m) return `${m[1]}% annual turnover`;
+
+    const painRules = [
+      { re: /\bburn(?:ing)?\s*out|burnout\b/i, note: 'frontline burnout' },
+      { re: /\bonboarding\b.*(?:chaos|mess|broken|slow|pain|takes|struggle|lack)|(?:chaos|mess|broken|slow)\s+onboarding/i, note: 'onboarding chaos' },
+      { re: /\b(?:tribal\s*knowledge|in\s+their\s+head|no\s+sops?|missing\s+sops?|undocumented)\b/i, note: 'tribal knowledge & missing SOPs' },
+      { re: /\b(?:hero|bottleneck|overworked|stretched\s*thin|firefighting|senior.*leave|veteran.*quit)\b/i, note: 'veteran hero overload' },
+      { re: /\b(?:hiring\s*churn|bad\s*hires?|misfit|culture\s*fit|wrong\s*people|revolving\s*door)\b/i, note: 'hiring churn & misfit exits' },
+      { re: /\b(?:turnover|churn|attrition|can't\s*keep|losing\s*(?:staff|people|techs|hires|employees))\b/i, note: 'high staff turnover' },
+      { re: /\b(?:underus|barely\s*use|don't\s*use|manual\s*spreadsheets?|double\s*entry)\b/i, note: 'underused software & manual work' },
+      { re: /\b(?:compliance|audit|safety\s*logs?|ohs|osha|wsib|documentation\s*gaps?)\b/i, note: 'compliance & documentation gaps' },
+      { re: /\b(?:ramp|training\s*takes|slow\s*to\s*train|training\s*gap)\b/i, note: 'slow ramp & training drag' }
+    ];
+    for (let i = 0; i < painRules.length; i++) {
+      if (painRules[i].re.test(text)) return painRules[i].note;
+    }
+    return '';
+  }
+
+  function parseCustomBusiness(inputText, defaultIndustryKey, defaultRegionKey) {
+    const fallbackIndustry = INDUSTRY_META[defaultIndustryKey] ? defaultIndustryKey : 'manufacturing';
+    const fallbackRegion = REGION_META[defaultRegionKey] ? defaultRegionKey : 'alberta';
+    const text = typeof inputText === 'string' ? inputText.trim() : '';
+
+    if (!text) {
+      return {
+        matched: false,
+        headcount: null,
+        industryKey: fallbackIndustry,
+        regionKey: fallbackRegion,
+        detectedTools: [],
+        customRole: '',
+        customPain: '',
+        customRoleOverride: '',
+        customPainNote: '',
+        summaryLine: 'Enter a 1-sentence business description to personalize the simulator.'
+      };
+    }
+
+    const hc = extractHeadcount(text);
+
+    // Weighted industry keyword match
+    let bestIndustry = fallbackIndustry;
+    let bestIndustryScore = 0;
+    const indKeys = Object.keys(INDUSTRY_KEYWORDS);
+    for (let i = 0; i < indKeys.length; i++) {
+      const key = indKeys[i];
+      let score = 0;
+      const rules = INDUSTRY_KEYWORDS[key];
+      for (let j = 0; j < rules.length; j++) {
+        if (rules[j].re.test(text)) score += rules[j].w;
+      }
+      if (score > bestIndustryScore) {
+        bestIndustryScore = score;
+        bestIndustry = key;
+      }
+    }
+
+    // Region match
+    let detectedRegion = fallbackRegion;
+    let regionFound = false;
+    const regKeys = Object.keys(REGION_KEYWORDS);
+    for (let i = 0; i < regKeys.length && !regionFound; i++) {
+      const rKey = regKeys[i];
+      const rPatterns = REGION_KEYWORDS[rKey];
+      for (let j = 0; j < rPatterns.length; j++) {
+        if (rPatterns[j].test(text)) {
+          detectedRegion = rKey;
+          regionFound = true;
+          break;
+        }
+      }
+    }
+
+    // Tools extraction
+    const detectedTools = [];
+    const seenTools = Object.create(null);
+    for (let i = 0; i < TOOL_PATTERNS.length; i++) {
+      if (TOOL_PATTERNS[i].re.test(text)) {
+        const name = TOOL_PATTERNS[i].name;
+        if (name === 'Sage' && seenTools['Sage Timberline']) continue;
+        if (!seenTools[name]) {
+          seenTools[name] = true;
+          detectedTools.push(name);
+        }
+      }
+    }
+
+    // Role & bottleneck extraction
+    let customRole = '';
+    for (let i = 0; i < ROLE_PATTERNS.length; i++) {
+      if (ROLE_PATTERNS[i].re.test(text)) {
+        customRole = ROLE_PATTERNS[i].label;
+        break;
+      }
+    }
+    const customPain = extractPainNote(text);
+
+    const matched = Boolean(
+      hc.found || bestIndustryScore > 0 || regionFound ||
+      detectedTools.length > 0 || customRole || customPain
+    );
+
+    const parts = [];
+    const indLabel = INDUSTRY_META[bestIndustry].label;
+    const regLabel = REGION_META[detectedRegion].label;
+    parts.push(hc.found ? `${hc.value}-person ${indLabel} (${regLabel})` : `${indLabel} (${regLabel})`);
+    if (detectedTools.length > 0) parts.push(`Stack: ${detectedTools.slice(0, 3).join(', ')}`);
+    if (customRole && customPain) parts.push(`Focus: ${customRole} - ${customPain}`);
+    else if (customRole) parts.push(`Focus role: ${customRole}`);
+    else if (customPain) parts.push(`Bottleneck: ${customPain}`);
+
+    return {
+      matched,
+      headcount: hc.found ? hc.value : null,
+      industryKey: bestIndustry,
+      regionKey: detectedRegion,
+      detectedTools,
+      customRole,
+      customPain,
+      customRoleOverride: customRole,
+      customPainNote: customPain,
+      summaryLine: parts.join(' • ')
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 3. Shared Economic Engine (Transparent SMB Worker Lifecycle Model)
+  // --------------------------------------------------------------------------
+
+  function evaluateOrderStatus(isLeft, iv) {
+    if (isLeft) return 'wrong';
+    if (iv.boundedAI && !iv.criticalZoneSOPs) return 'wrong';
+    if (iv.culturalScreen && iv.criticalZoneSOPs && iv.existingToolsUnlock) return 'correct';
+    return 'partial';
+  }
+
+  // Deterministic 12-month simulation for split-reality timelines
+  function simulateTimelineDetailed(cfg, iv, isLeft) {
+    const orderStatus = evaluateOrderStatus(isLeft, iv);
+    const wrongOrderAI = isLeft || (iv.boundedAI && !iv.criticalZoneSOPs);
+    const correctOrderAI = !isLeft && iv.boundedAI && iv.culturalScreen && iv.criticalZoneSOPs;
+    const partialOrderAI = !isLeft && iv.boundedAI && iv.criticalZoneSOPs && !iv.culturalScreen;
+
+    const loadedHourlyRate = (cfg.avgSalary * 1.18) / 2080;
+    // Direct hiring/separation cash per exit (~30% of full theoretical replacementMult;
+    // ramp productivity drag is explicitly modeled separately below to avoid double-counting)
+    const directExitCash = cfg.avgSalary * cfg.replacementMult * 0.12;
+    const baseHeroLoad = 74 + (cfg.baseChurn - 0.30) * 24 + (cfg.rampMonths - 4) * 1.2;
+    const targetUtilLift = Math.max(0.10, 0.40 - cfg.baseToolUtil);
+
+    let cumulativeCost = 0;
+    let heroQuitMonth = null;
+    const months = new Array(12);
+
+    for (let m = 1; m <= 12; m++) {
+      // Phased rollout: M1-2 Cultural Screen -> M3-6 Critical-Zone SOPs + Tools -> M7-12 Bounded AI
+      const screenRamp = (!isLeft && iv.culturalScreen) ? (m === 1 ? 0.50 : m === 2 ? 0.85 : 1.0) : 0;
+      const sopRamp = (!isLeft && iv.criticalZoneSOPs)
+        ? (m === 1 ? 0.12 : m === 2 ? 0.30 : m === 3 ? 0.62 : m === 4 ? 0.82 : m === 5 ? 0.94 : 1.0)
+        : 0;
+      const toolRamp = (!isLeft && iv.existingToolsUnlock)
+        ? (m <= 2 ? 0.08 * m : clamp((m - 2) / 4, 0, 1))
+        : 0;
+      const aiCorrectRamp = correctOrderAI
+        ? (m < 7 ? 0 : clamp((m - 6) / 3, 0.40, 1.0))
+        : (partialOrderAI ? (m < 7 ? 0 : clamp((m - 6) / 3, 0.25, 0.60)) : 0);
+      const wrongOrderCascade = wrongOrderAI
+        ? (m === 1 ? 0.20 : m === 2 ? 0.45 : clamp(0.80 + (m - 3) * 0.04, 0.80, 1.05))
+        : 0;
+
+      // 1. Annualized Churn Rate (models Ron's 40% -> 12% pre-technical screen impact)
+      let churnMult = 1.0;
+      if (isLeft) {
+        churnMult += 0.08 * wrongOrderCascade;
+        if (m >= 3) churnMult += 0.14;
+        if (heroQuitMonth !== null && m >= heroQuitMonth) {
+          churnMult += (m <= heroQuitMonth + 2) ? 0.18 : 0.12;
+        }
+      } else {
+        churnMult *= (1 - 0.56 * screenRamp);
+        churnMult *= (1 - 0.24 * sopRamp);
+        churnMult *= (1 - 0.14 * aiCorrectRamp);
+        if (wrongOrderAI) {
+          churnMult += 0.10 * wrongOrderCascade;
+          if (m >= 3) churnMult += 0.14;
+        }
+        if (heroQuitMonth !== null && m >= heroQuitMonth) {
+          churnMult += (m <= heroQuitMonth + 2) ? 0.18 : 0.12;
+        }
+      }
+
+      const effAnnualChurn = clamp(cfg.baseChurn * churnMult, 0.06, 0.68);
+      const monthlyExits = (cfg.headcount * effAnnualChurn) / 12;
+
+      // 2. Existing Software Utilization (~5% -> ~40% target)
+      const toolUtil = isLeft
+        ? clamp(cfg.baseToolUtil * (m >= 7 ? 0.88 : 1.0), 0.02, 0.50)
+        : clamp(cfg.baseToolUtil + targetUtilLift * toolRamp + sopRamp * 0.02, 0.02, 0.44);
+
+      // 3. SOP & Documentation Maturity Score (0..100)
+      const sopScore = isLeft
+        ? clamp(24 - (m >= 3 ? 6 : 0) - (heroQuitMonth !== null ? 7 : 0), 8, 35)
+        : clamp(24 + 18 * screenRamp + 40 * sopRamp + 10 * toolRamp + 10 * aiCorrectRamp - (wrongOrderAI ? 12 * wrongOrderCascade : 0), 10, 96);
+
+      // 4. Veteran Hero Load (%) & Month 5 Burnout Trigger (>90%)
+      let heroLoad = baseHeroLoad;
+      if (isLeft) {
+        heroLoad += (m === 1 ? 3 : m === 2 ? 6 : m === 3 ? 11 : m === 4 ? 13 : 17);
+        if (heroQuitMonth !== null && m > heroQuitMonth) heroLoad = clamp(heroLoad + 3, 88, 98);
+      } else {
+        heroLoad -= 6 * screenRamp;
+        heroLoad -= 13 * sopRamp;
+        heroLoad -= 5 * toolRamp;
+        heroLoad -= 5 * aiCorrectRamp;
+        if (wrongOrderAI) heroLoad += 19 * wrongOrderCascade;
+        if (heroQuitMonth !== null && m > heroQuitMonth) heroLoad += 7;
+      }
+      heroLoad = clamp(heroLoad, 42, 98);
+
+      let heroQuitThisMonth = false;
+      if (heroQuitMonth === null && m >= 5 && heroLoad > 90.0) {
+        heroQuitMonth = m;
+        heroQuitThisMonth = true;
+      }
+
+      // 5. Regional Compliance Risk
+      let complianceRisk = sopScore >= 72 ? 'low' : (sopScore >= 46 ? 'medium' : 'high');
+      if (wrongOrderAI && m >= 3 && complianceRisk === 'low') complianceRisk = 'medium';
+
+      // 6. Reclaimed Annualized Hours (scales Ron's ~2,000 hrs / $100K at 58 staff cleanly by headcount)
+      const utilDelta = Math.max(0, toolUtil - cfg.baseToolUtil);
+      const softwareHoursYr = cfg.headcount * (utilDelta / 0.35) * 34.5;
+      const sopHoursYr = cfg.headcount * 4.0 * sopRamp;
+      const aiHoursYr = cfg.headcount * 10.5 * aiCorrectRamp;
+      const reclaimedHoursYr = Math.max(0, softwareHoursYr + sopHoursYr + aiHoursYr);
+
+      // 7. Monthly Financial Exposure ($) - 4 Auditable Cost Lines
+      const turnoverCost = monthlyExits * directExitCash;
+      const effRampMonths = cfg.rampMonths * (1 - 0.50 * sopRamp);
+      const rampDragCost = monthlyExits * (cfg.avgSalary / 12) * (effRampMonths / 12) * 0.34;
+      const wrongOrderReworkCost = wrongOrderAI ? (cfg.headcount * loadedHourlyRate * 0.42 * wrongOrderCascade) : 0;
+
+      const unrecoveredShare = clamp((0.42 - toolUtil) / 0.37, 0.08, 1.05);
+      const manualWasteCost = (cfg.headcount * 34.5 / 12) * loadedHourlyRate * unrecoveredShare * 0.38;
+
+      const boundedAICapacityCredit = (correctOrderAI && m >= 7)
+        ? (cfg.headcount * 10.5 / 12) * loadedHourlyRate * aiCorrectRamp * 0.55
+        : (partialOrderAI && m >= 7 ? (cfg.headcount * 4.5 / 12) * loadedHourlyRate * aiCorrectRamp * 0.40 : 0);
+
+      let eventShockCost = 0;
+      if (heroQuitThisMonth) {
+        eventShockCost += cfg.avgSalary * cfg.replacementMult * 0.28;
+      }
+      if (m === cfg.regionComplianceMonth) {
+        const basePen = (cfg.headcount * 185 + 5200) * (cfg.avgSalary / 65000);
+        if (complianceRisk === 'high') eventShockCost += basePen;
+        else if (complianceRisk === 'medium') eventShockCost += basePen * 0.35;
+      }
+
+      // Modest ongoing program upkeep only for active pillars
+      let activePillars = 0;
+      if (!isLeft) {
+        if (iv.culturalScreen) activePillars += 1;
+        if (iv.criticalZoneSOPs && m >= 2) activePillars += 1;
+        if (iv.existingToolsUnlock && m >= 3) activePillars += 1;
+        if (iv.boundedAI && (wrongOrderAI || m >= 7)) activePillars += 0.6;
+      }
+      const maintenanceCost = activePillars * (cfg.headcount * 6.5 + 140);
+
+      const monthlyCost = Math.max(
+        0,
+        turnoverCost + rampDragCost + wrongOrderReworkCost + manualWasteCost + eventShockCost + maintenanceCost - boundedAICapacityCredit
+      );
+      cumulativeCost += monthlyCost;
+
+      months[m - 1] = {
+        month: m,
+        monthlyCost,
+        cumulativeCost,
+        effAnnualChurn,
+        heroLoad,
+        toolUtil,
+        reclaimedHoursYr,
+        sopScore,
+        complianceRisk,
+        orderStatus,
+        wrongOrderAI,
+        heroQuitThisMonth,
+        heroQuitMonth,
+        hasAITraceAlert: wrongOrderAI && m >= 3
+      };
+    }
+
+    return { months, totalCost: cumulativeCost, heroQuitMonth, orderStatus };
+  }
+
+  // Zero-allocation fast trial core for Monte Carlo (<2ms warm for 100 trials)
+  function runTrialFast(cfg, iv, isLeft, shocks, outCumulByMonth) {
+    const wrongOrderAI = isLeft || (iv.boundedAI && !iv.criticalZoneSOPs);
+    const correctOrderAI = !isLeft && iv.boundedAI && iv.culturalScreen && iv.criticalZoneSOPs;
+    const partialOrderAI = !isLeft && iv.boundedAI && iv.criticalZoneSOPs && !iv.culturalScreen;
+
+    const loadedHourlyRate = (cfg.avgSalary * 1.18) / 2080;
+    const directExitCash = cfg.avgSalary * cfg.replacementMult * 0.12;
+    const baseHeroLoad = 74 + (cfg.baseChurn - 0.30) * 24 + (cfg.rampMonths - 4) * 1.2;
+    const targetUtilLift = Math.max(0.10, 0.40 - cfg.baseToolUtil) * shocks.utilJitter;
+
+    let cumulativeCost = 0;
+    let heroQuitMonth = 0;
+
+    for (let m = 1; m <= 12; m++) {
+      const screenRamp = (!isLeft && iv.culturalScreen) ? (m === 1 ? 0.50 : m === 2 ? 0.85 : 1.0) : 0;
+      const sopRamp = (!isLeft && iv.criticalZoneSOPs)
+        ? (m === 1 ? 0.12 : m === 2 ? 0.30 : m === 3 ? 0.62 : m === 4 ? 0.82 : m === 5 ? 0.94 : 1.0)
+        : 0;
+      const toolRamp = (!isLeft && iv.existingToolsUnlock)
+        ? (m <= 2 ? 0.08 * m : clamp((m - 2) / 4, 0, 1))
+        : 0;
+      const aiCorrectRamp = correctOrderAI
+        ? (m < 7 ? 0 : clamp((m - 6) / 3, 0.40, 1.0))
+        : (partialOrderAI ? (m < 7 ? 0 : clamp((m - 6) / 3, 0.25, 0.60)) : 0);
+      const wrongOrderCascade = wrongOrderAI
+        ? (m === 1 ? 0.20 : m === 2 ? 0.45 : clamp(0.80 + (m - 3) * 0.04, 0.80, 1.05))
+        : 0;
+
+      let churnMult = 1.0;
+      if (isLeft) {
+        churnMult += 0.08 * wrongOrderCascade;
+        if (m >= 3) churnMult += 0.14;
+        if (heroQuitMonth > 0 && m >= heroQuitMonth) {
+          churnMult += (m <= heroQuitMonth + 2) ? 0.18 : 0.12;
+        }
+      } else {
+        churnMult *= (1 - 0.56 * screenRamp);
+        churnMult *= (1 - 0.24 * sopRamp);
+        churnMult *= (1 - 0.14 * aiCorrectRamp);
+        if (wrongOrderAI) {
+          churnMult += 0.10 * wrongOrderCascade;
+          if (m >= 3) churnMult += 0.14;
+        }
+        if (heroQuitMonth > 0 && m >= heroQuitMonth) {
+          churnMult += (m <= heroQuitMonth + 2) ? 0.18 : 0.12;
+        }
+      }
+
+      const effAnnualChurn = clamp(cfg.baseChurn * churnMult * shocks.churnJitter * shocks.monthJitter[m - 1], 0.06, 0.68);
+      const monthlyExits = (cfg.headcount * effAnnualChurn) / 12;
+
+      const toolUtil = isLeft
+        ? clamp(cfg.baseToolUtil * (m >= 7 ? 0.88 : 1.0), 0.02, 0.50)
+        : clamp(cfg.baseToolUtil + targetUtilLift * toolRamp + sopRamp * 0.02, 0.02, 0.44);
+
+      const sopScore = isLeft
+        ? clamp(24 - (m >= 3 ? 6 : 0) - (heroQuitMonth > 0 ? 7 : 0), 8, 35)
+        : clamp(24 + 18 * screenRamp + 40 * sopRamp + 10 * toolRamp + 10 * aiCorrectRamp - (wrongOrderAI ? 12 * wrongOrderCascade : 0), 10, 96);
+
+      let heroLoad = baseHeroLoad;
+      if (isLeft) {
+        heroLoad += (m === 1 ? 3 : m === 2 ? 6 : m === 3 ? 11 : m === 4 ? 13 : 17);
+        if (heroQuitMonth > 0 && m > heroQuitMonth) heroLoad = clamp(heroLoad + 3, 88, 98);
+      } else {
+        heroLoad -= 6 * screenRamp;
+        heroLoad -= 13 * sopRamp;
+        heroLoad -= 5 * toolRamp;
+        heroLoad -= 5 * aiCorrectRamp;
+        if (wrongOrderAI) heroLoad += 19 * wrongOrderCascade;
+        if (heroQuitMonth > 0 && m > heroQuitMonth) heroLoad += 7;
+      }
+      heroLoad = clamp(heroLoad + shocks.heroJitter[m - 1], 42, 98);
+
+      let heroQuitThisMonth = false;
+      if (heroQuitMonth === 0 && m >= 5 && heroLoad > shocks.heroThreshold) {
+        heroQuitMonth = m;
+        heroQuitThisMonth = true;
+      }
+
+      let complianceRisk = sopScore >= 72 ? 0 : (sopScore >= 46 ? 1 : 2);
+      if (wrongOrderAI && m >= 3 && complianceRisk === 0) complianceRisk = 1;
+
+      const turnoverCost = monthlyExits * directExitCash;
+      const effRampMonths = cfg.rampMonths * (1 - 0.50 * sopRamp) * shocks.rampJitter;
+      const rampDragCost = monthlyExits * (cfg.avgSalary / 12) * (effRampMonths / 12) * 0.34;
+      const wrongOrderReworkCost = wrongOrderAI ? (cfg.headcount * loadedHourlyRate * 0.42 * wrongOrderCascade) : 0;
+
+      const unrecoveredShare = clamp((0.42 - toolUtil) / 0.37, 0.08, 1.05);
+      const manualWasteCost = (cfg.headcount * 34.5 / 12) * loadedHourlyRate * unrecoveredShare * 0.38;
+
+      const boundedAICapacityCredit = (correctOrderAI && m >= 7)
+        ? (cfg.headcount * 10.5 / 12) * loadedHourlyRate * aiCorrectRamp * 0.55
+        : (partialOrderAI && m >= 7 ? (cfg.headcount * 4.5 / 12) * loadedHourlyRate * aiCorrectRamp * 0.40 : 0);
+
+      let eventShockCost = 0;
+      if (heroQuitThisMonth) {
+        eventShockCost += cfg.avgSalary * cfg.replacementMult * 0.28;
+      }
+      if (m === cfg.regionComplianceMonth) {
+        const basePen = (cfg.headcount * 185 + 5200) * (cfg.avgSalary / 65000) * shocks.complianceJitter;
+        if (complianceRisk === 2) eventShockCost += basePen;
+        else if (complianceRisk === 1) eventShockCost += basePen * 0.35;
+      }
+
+      let activePillars = 0;
+      if (!isLeft) {
+        if (iv.culturalScreen) activePillars += 1;
+        if (iv.criticalZoneSOPs && m >= 2) activePillars += 1;
+        if (iv.existingToolsUnlock && m >= 3) activePillars += 1;
+        if (iv.boundedAI && (wrongOrderAI || m >= 7)) activePillars += 0.6;
+      }
+      const maintenanceCost = activePillars * (cfg.headcount * 6.5 + 140);
+
+      const monthlyCost = Math.max(
+        0,
+        turnoverCost + rampDragCost + wrongOrderReworkCost + manualWasteCost + eventShockCost + maintenanceCost - boundedAICapacityCredit
+      );
+      cumulativeCost += monthlyCost;
+      if (outCumulByMonth) outCumulByMonth[m - 1] = cumulativeCost;
+    }
+
+    return { totalCost: cumulativeCost, heroQuitMonth: heroQuitMonth || null };
+  }
+
+  // --------------------------------------------------------------------------
+  // 4. Deterministic 18-Worker Lifecycle Node Generator (Stages 0..5)
+  // --------------------------------------------------------------------------
+
+  function buildWorkersForMonth(cfg, iv, isLeft, snap) {
+    const m = snap.month;
+    const workers = new Array(18);
+    const wrongOrderAI = snap.wrongOrderAI;
+    const heroHasQuit = snap.heroQuitMonth !== null && m >= snap.heroQuitMonth;
+    const churnPressure = snap.effAnnualChurn;
+    const desiredNewHireExits = isLeft
+      ? Math.min(6, Math.floor((m + 0.5) * churnPressure * 1.15))
+      : Math.min(5, Math.floor(m * churnPressure * 0.92 + (wrongOrderAI && m >= 4 ? 1 : 0)));
+
+    for (let i = 0; i < 18; i++) {
+      const id = 'W' + String(i + 1).padStart(2, '0');
+      const name = WORKER_NAMES[i];
+      const isHero = i < 3;
+      const isCore = i >= 3 && i < 9;
+      const role = isHero ? cfg.heroRole : (isCore ? cfg.coreRole : cfg.newHireRole);
+
+      let stageIdx = 3;
+      let health = 'healthy';
+      let tenureMonths = 12;
+      let causeCode = 'HEALTHY_ENGAGED';
+      let causeStory = '';
+
+      if (isHero) {
+        const baseTenure = 42 + i * 14;
+        tenureMonths = baseTenure + m;
+
+        if (i === 0 && heroHasQuit) {
+          stageIdx = 5;
+          health = 'departed';
+          tenureMonths = baseTenure + snap.heroQuitMonth;
+          causeCode = 'HERO_BURNOUT_EXIT';
+          causeStory = `${name} (${role}) exited at Month ${snap.heroQuitMonth} after hero load exceeded 90% rescuing undocumented handoffs.`;
+        } else if (snap.heroLoad >= 86) {
+          stageIdx = 4;
+          health = 'risk';
+          causeCode = wrongOrderAI ? 'AI_REWORK_HERO_OVERLOAD' : 'HERO_OVERLOAD_RISK';
+          causeStory = wrongOrderAI
+            ? `${name} is correcting premature AI outputs and rescuing stalled onboarding (${round1(snap.heroLoad)}% load).`
+            : `${name} is carrying tribal knowledge for the whole team (${round1(snap.heroLoad)}% load).`;
+        } else if (snap.heroLoad >= 70) {
+          stageIdx = 4;
+          health = 'strained';
+          causeCode = 'HERO_STRETCHED';
+          causeStory = `${name} is stretched across operations and informal shadowing (${round1(snap.heroLoad)}% load).`;
+        } else {
+          stageIdx = 4;
+          health = 'healthy';
+          causeCode = (!isLeft && iv.boundedAI && iv.criticalZoneSOPs && m >= 7)
+            ? 'BOUNDED_AI_COACHING'
+            : 'HERO_ROPE_RELEASED';
+          causeStory = causeCode === 'BOUNDED_AI_COACHING'
+            ? `${name} reinvests reclaimed hours into 90-day coaching and leadership development (${round1(snap.heroLoad)}% load).`
+            : `${name} stepped off the hero's rope once SOPs documented critical workflows (${round1(snap.heroLoad)}% load).`;
+        }
+      } else if (isCore) {
+        const cIdx = i - 3;
+        const baseTenure = 14 + cIdx * 3;
+        tenureMonths = baseTenure + m;
+
+        if (isLeft && cIdx === 5 && m >= cfg.regionComplianceMonth) {
+          stageIdx = 5;
+          health = 'departed';
+          tenureMonths = baseTenure + cfg.regionComplianceMonth;
+          causeCode = 'COMPLIANCE_AUDIT_EXIT';
+          causeStory = `${name} departed during Month ${cfg.regionComplianceMonth} compliance fallout and post-hero burnout.`;
+        } else if (!isLeft && cIdx === 5 && m >= 10 && iv.criticalZoneSOPs) {
+          stageIdx = 5;
+          health = 'departed';
+          tenureMonths = baseTenure + 10;
+          causeCode = 'PLANNED_TRANSITION_DOC';
+          causeStory = `${name} completed a planned transition with full Stage 6 documentation and zero knowledge loss.`;
+        } else {
+          stageIdx = (cIdx % 2 === 0) ? 4 : 3;
+          if (wrongOrderAI && m >= 3) {
+            health = (cIdx < 3) ? 'risk' : 'strained';
+            causeCode = 'AI_WRONG_ORDER_REWORK';
+            causeStory = `${name} is double-checking inconsistent AI drafts atop ${cfg.tools[0]} without shared SOPs.`;
+          } else if (isLeft) {
+            health = 'strained';
+            causeCode = 'TOOL_FRICTION';
+            causeStory = `${name} relies on manual workarounds with software utilization stuck at ${round1(snap.toolUtil * 100)}%.`;
+          } else if (iv.boundedAI && iv.criticalZoneSOPs && m >= 7) {
+            health = 'healthy';
+            causeCode = 'BOUNDED_AI_COACHING';
+            causeStory = `${name} uses guardrailed AI on documented SOPs, freeing capacity for coaching and client quality.`;
+          } else if (iv.existingToolsUnlock && m >= 4) {
+            health = 'healthy';
+            causeCode = 'TOOL_WORKFLOW_UNLOCKED';
+            causeStory = `${name} runs ${cfg.tools[0]} at ${round1(snap.toolUtil * 100)}% utilization - manual spreadsheet chasing eliminated.`;
+          } else {
+            health = snap.sopScore >= 60 ? 'healthy' : 'strained';
+            causeCode = snap.sopScore >= 60 ? 'HEALTHY_ENGAGED' : 'SOP_GAP_STRAIN';
+            causeStory = snap.sopScore >= 60
+              ? `${name} is progressing smoothly in Stage ${stageIdx + 1} with structured 90-day reviews.`
+              : `${name} faces daily friction from incomplete workflow documentation.`;
+          }
+        }
+      } else {
+        const nIdx = i - 9;
+        if (nIdx < desiredNewHireExits) {
+          stageIdx = 5;
+          health = 'departed';
+          tenureMonths = Math.max(1, Math.min(5, 1 + (nIdx % 4)));
+          if (wrongOrderAI && m >= 3 && nIdx % 2 === 1) {
+            causeCode = 'AI_REWORK_BURNOUT';
+            causeStory = `${name} (${role}) exited after premature AI errors compounded chaotic onboarding.`;
+          } else if (!isLeft && !iv.culturalScreen && nIdx % 2 === 0) {
+            causeCode = 'MISFIT_HIRE';
+            causeStory = `${name} exited early due to skipped Stage 1 cultural assessment.`;
+          } else {
+            causeCode = nIdx % 2 === 0 ? 'ONBOARDING_CHAOS' : 'MISFIT_HIRE';
+            causeStory = causeCode === 'ONBOARDING_CHAOS'
+              ? `${name} (${role}) stalled in Stages 2-3 without structured SOPs and quit within ${tenureMonths} months.`
+              : `${name} (${role}) was a preventable early misfit hire with no pre-technical cultural screen.`;
+          }
+        } else {
+          const startStage = nIdx % 3;
+          const progressSpeed = (!isLeft && iv.criticalZoneSOPs) ? 0.34 : 0.16;
+          stageIdx = Math.min(4, Math.floor(startStage + (m - 1) * progressSpeed));
+          tenureMonths = Math.max(1, Math.round(1 + (nIdx % 3) + (m - 1) * 0.85));
+
+          if (isLeft || wrongOrderAI) {
+            health = (stageIdx <= 2 && m >= 3) ? 'risk' : 'strained';
+            causeCode = wrongOrderAI && m >= 3 ? 'AI_WRONG_ORDER_REWORK' : 'CRITICAL_ZONE_STALL';
+            causeStory = causeCode === 'AI_WRONG_ORDER_REWORK'
+              ? `${name} is confused by conflicting AI outputs during Critical-Zone training.`
+              : `${name} is stuck in the Critical Zone (Stage ${stageIdx + 1}) waiting on veteran shadowing.`;
+          } else if (iv.criticalZoneSOPs && iv.culturalScreen) {
+            health = 'healthy';
+            if (stageIdx === 0) {
+              causeCode = 'CULTURAL_FIT_PASS';
+              causeStory = `${name} passed the Stage 1 pre-technical cultural screen with strong values alignment.`;
+            } else if (stageIdx <= 2) {
+              causeCode = 'SOP_GUIDED_RAMP';
+              causeStory = `${name} is ramping 2x faster using documented Stage 2-3 Critical-Zone SOPs.`;
+            } else {
+              causeCode = (iv.boundedAI && m >= 7) ? 'BOUNDED_AI_COACHING' : 'COMPETENCY_CERTIFIED';
+              causeStory = `${name} graduated from the Critical Zone into 90-day Performance & Growth coaching.`;
+            }
+          } else {
+            health = stageIdx <= 2 ? 'strained' : 'healthy';
+            causeCode = iv.culturalScreen ? 'SOP_GAP_STRAIN' : 'SCREEN_GAP_RISK';
+            causeStory = iv.culturalScreen
+              ? `${name} fits the culture well, but lacks Stage 2-3 SOPs for faster ramp.`
+              : `${name} has SOP access, but hiring alignment remains inconsistent without Stage 1 screening.`;
+          }
+        }
+      }
+
+      workers[i] = {
+        id,
+        name,
+        role,
+        isHero,
+        stageIdx,
+        health,
+        tenureMonths,
+        causeCode,
+        causeStory
+      };
+    }
+    return workers;
+  }
+
+  // --------------------------------------------------------------------------
+  // 5. Monthly Event Narrative Generator
+  // --------------------------------------------------------------------------
+
+  function buildMonthEvent(cfg, iv, isLeft, snap) {
+    const m = snap.month;
+    const regBody = REGION_META[cfg.regionKey].complianceBody;
+    const primaryTool = cfg.tools[0] || 'existing software';
+
+    if (isLeft) {
+      if (snap.heroQuitThisMonth) {
+        return {
+          eventTitle: `Veteran ${cfg.heroRole} Quits (>90% Load)`,
+          eventDetail: `Hero load hit ${round1(snap.heroLoad)}%. Your anchor ${cfg.heroRole} exits, taking undocumented tribal knowledge out the door.`
+        };
+      }
+      if (m === cfg.regionComplianceMonth) {
+        return {
+          eventTitle: `Regional Compliance Shock (${REGION_META[cfg.regionKey].label})`,
+          eventDetail: `${regBody} review flags missing Stage 2-3 training logs and inconsistent Stage 6 departure records.`
+        };
+      }
+      const leftEvents = {
+        1: ['AI-First Launch (Zero SOP Fix)', `AI tools turned on Month 1 atop undocumented workflows while ${primaryTool} sits at ${round1(snap.toolUtil * 100)}% utilization.`],
+        2: ['Critical-Zone Friction Spikes', `New ${cfg.newHireRole} hires stall in Stages 2-3; senior leads absorb repetitive troubleshooting.`],
+        3: ['Premature AI Failure Cascade', `AI automates contradictory tribal habits - rework surges and ${cfg.heroRole} load climbs to ${round1(snap.heroLoad)}%.`],
+        4: ['Hero Burnout Red Zone', `Veteran load hits ${round1(snap.heroLoad)}% with zero relief from SOPs or cultural screening.`],
+        5: ['Hero Capacity Crisis', `Critical-zone churn compounds as veteran leads push past sustainable load.`],
+        6: ['Mentorship Vacuum Ripple', `Post-departure knowledge loss slows every new ${cfg.newHireRole} ramp cycle.`],
+        7: ['Shadow Spreadsheets Return', `Staff bypass ${primaryTool} and AI prompts, reverting to manual workarounds.`],
+        8: ['Audit & Documentation Drag', `Missing Stage 6 records create operational and compliance exposure.`],
+        9: ['Revolving-Door Hiring Cycle', `Annualized churn remains elevated at ${round1(snap.effAnnualChurn * 100)}%, draining management bandwidth.`],
+        10: ['Compounding Turnover Leakage', `Repeated recruiting and partial ramp losses push cumulative exposure past $${roundInt(snap.cumulativeCost / 1000)}K.`],
+        11: ['Year-End Fatigue Across Core Team', `Remaining veteran staff remain in risk territory with zero system relief.`],
+        12: ['Year-End Trap Total Locked', `AI-first rollout produced rework, veteran burnout, and $${roundInt(snap.cumulativeCost).toLocaleString()} in annual exposure.`]
+      };
+      const pair = leftEvents[m] || ['Ongoing AI-First Friction', 'Unresolved people and process gaps continue compounding turnover cost.'];
+      return { eventTitle: pair[0], eventDetail: pair[1] };
+    }
+
+    if (snap.wrongOrderAI) {
+      if (snap.heroQuitThisMonth) {
+        return {
+          eventTitle: `Wrong-Order Hero Exit (${cfg.heroRole})`,
+          eventDetail: `Activating AI without Stage 2-3 SOPs pushed ${cfg.heroRole} load to ${round1(snap.heroLoad)}%, triggering a preventable exit.`
+        };
+      }
+      if (m === 3) {
+        return {
+          eventTitle: 'Wrong Order Penalty: AI Before SOPs',
+          eventDetail: `AI agents running without Critical-Zone SOPs amplify workflow errors - hero load climbs to ${round1(snap.heroLoad)}% and rework spikes.`
+        };
+      }
+      if (m === cfg.regionComplianceMonth) {
+        return {
+          eventTitle: `Compliance Exposure (${REGION_META[cfg.regionKey].label})`,
+          eventDetail: `Without documented Stage 2-3 SOPs, ${regBody} documentation gaps trigger preventable compliance penalties.`
+        };
+      }
+      return {
+        eventTitle: m < 3 ? 'Warning: AI Running Without SOPs' : 'Wrong-Order Rework Drag',
+        eventDetail: `Enable Critical-Zone SOPs before AI agents to eliminate rework and drop ${cfg.heroRole} load from ${round1(snap.heroLoad)}%.`
+      };
+    }
+
+    if (m === cfg.regionComplianceMonth) {
+      return snap.complianceRisk === 'low'
+        ? { eventTitle: `${REGION_META[cfg.regionKey].label} Compliance Passed Cleanly`, eventDetail: `Documented Stage 2-3 SOPs and Stage 6 checklists satisfy ${regBody} with $0 penalty.` }
+        : { eventTitle: `Partial Compliance Friction (${REGION_META[cfg.regionKey].label})`, eventDetail: `${regBody} flags remaining documentation gaps; completing Critical-Zone SOPs removes this exposure.` };
+    }
+
+    if (m === 1) {
+      return iv.culturalScreen
+        ? { eventTitle: 'Stage 1: Cultural Fit Screen Live', eventDetail: `Pre-technical cultural assessment filters misfit ${cfg.newHireRole} hires before Day 1 (modeling 40% → 12% churn reduction).` }
+        : { eventTitle: 'Month 1 Baseline (No Cultural Screen)', eventDetail: `Without Stage 1 cultural screening, preventable misfit hires continue entering onboarding.` };
+    }
+    if (m === 2) {
+      return iv.culturalScreen
+        ? { eventTitle: 'Early Churn Stabilizing', eventDetail: `Annualized churn drops to ${round1(snap.effAnnualChurn * 100)}% as stronger-fit hires enter Stage 2.` }
+        : { eventTitle: 'Hiring Variance Persists', eventDetail: `Onboarding pressure stays elevated without pre-technical values screening.` };
+    }
+    if (m === 3) {
+      return iv.criticalZoneSOPs
+        ? { eventTitle: 'Critical-Zone SOPs Launched', eventDetail: `Repeatable Stage 2-3 onboarding playbooks cut ramp drag and pull ${cfg.heroRole} off daily firefighting.` }
+        : { eventTitle: 'Critical-Zone SOP Gap', eventDetail: `New ${cfg.newHireRole} hires still depend on informal shadowing; ramp drag remains high.` };
+    }
+    if (m === 4) {
+      return iv.existingToolsUnlock
+        ? { eventTitle: `Unlocking ${primaryTool} Workflows`, eventDetail: `Team moves ${primaryTool} utilization toward ${round1(snap.toolUtil * 100)}% with zero new licenses, cutting manual re-entry.` }
+        : { eventTitle: `Existing Software Still Idle (${round1(snap.toolUtil * 100)}%)`, eventDetail: `Without existing-tool rollout, staff continue re-keying data across spreadsheets.` };
+    }
+    if (m === 5) {
+      return iv.criticalZoneSOPs
+        ? { eventTitle: `Veteran ${cfg.heroRole} Stabilizes (${round1(snap.heroLoad)}% Load)`, eventDetail: `Unlike Timeline A, your anchor ${cfg.heroRole} stays energized and coaches new hires instead of quitting.` }
+        : { eventTitle: `Hero Workload Elevated (${round1(snap.heroLoad)}%)`, eventDetail: `Without documented SOPs, veteran leads continue carrying heavy tribal-knowledge strain.` };
+    }
+    if (m === 6) {
+      return iv.existingToolsUnlock
+        ? { eventTitle: `Existing Software Hits ${round1(snap.toolUtil * 100)}% Utilization`, eventDetail: `Reclaimed capacity climbs to ${roundInt(snap.reclaimedHoursYr).toLocaleString()} hrs/yr before any AI agent is turned on.` }
+        : { eventTitle: 'Mid-Year Stability Checkpoint', eventDetail: `SOP maturity reaches ${roundInt(snap.sopScore)}/100; unlocking existing tools would add major time savings.` };
+    }
+    if (m === 7) {
+      return iv.boundedAI
+        ? { eventTitle: 'Stage 3: Bounded AI Agents Activated Safely', eventDetail: `With People and SOPs verified green, guardrailed AI enters clean workflows with zero layoffs and zero rework spike.` }
+        : { eventTitle: 'People + Systems Stabilized (No AI Yet)', eventDetail: `Clean SOPs and existing tools keep churn at ${round1(snap.effAnnualChurn * 100)}%; workflows are now ready for safe AI.` };
+    }
+    if (m >= 9 && m <= 11) {
+      return {
+        eventTitle: m === 10 ? 'Zero-Layoff Capacity Reinvestment' : `Month ${m}: Compounding Operational Calm`,
+        eventDetail: `${roundInt(snap.reclaimedHoursYr).toLocaleString()} reclaimed hrs/yr reinvested into 90-day coaching, quality checks, and client growth (0 layoffs).`
+      };
+    }
+    return {
+      eventTitle: 'Year-End Result: The Correct Order Wins',
+      eventDetail: `Annual churn held to ${round1(snap.effAnnualChurn * 100)}%, software utilization reached ${round1(snap.toolUtil * 100)}%, and hero load settled at ${round1(snap.heroLoad)}%.`
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 6. Export 2: runSplitSimulation(config, interventions)
+  // --------------------------------------------------------------------------
+
+  function runSplitSimulation(config, interventions) {
+    const cfg = sanitizeConfig(config);
+    const iv = sanitizeInterventions(interventions);
+
+    const leftRaw = simulateTimelineDetailed(cfg, iv, true);
+    const rightRaw = simulateTimelineDetailed(cfg, iv, false);
+
+    const decorate = (raw, isLeft) => raw.months.map((snap) => {
+      const ev = buildMonthEvent(cfg, iv, isLeft, snap);
+      return {
+        month: snap.month,
+        monthlyCost: roundInt(snap.monthlyCost),
+        cumulativeCost: roundInt(snap.cumulativeCost),
+        monthlyChurnPct: round1(snap.effAnnualChurn * 100),
+        heroLoadPct: round1(snap.heroLoad),
+        toolUtilPct: round1(snap.toolUtil * 100),
+        reclaimedHoursYr: roundInt(snap.reclaimedHoursYr),
+        sopScore: roundInt(snap.sopScore),
+        complianceRisk: snap.complianceRisk,
+        orderStatus: snap.orderStatus,
+        wrongOrderAI: snap.wrongOrderAI,
+        heroQuitThisMonth: snap.heroQuitThisMonth,
+        heroQuitMonth: snap.heroQuitMonth,
+        hasAITraceAlert: snap.hasAITraceAlert,
+        eventTitle: ev.eventTitle,
+        eventDetail: ev.eventDetail,
+        workers: buildWorkersForMonth(cfg, iv, isLeft, snap)
+      };
+    });
+
+    const left = decorate(leftRaw, true);
+    const right = decorate(rightRaw, false);
+    const totalLeft = left[11].cumulativeCost;
+    const totalRight = right[11].cumulativeCost;
+    const netSavings = Math.max(0, totalLeft - totalRight);
+
+    return {
+      config: cfg,
+      interventions: iv,
+      orderStatus: rightRaw.orderStatus,
+      left,
+      right,
+      summary: {
+        totalLeftCost: totalLeft,
+        totalRightCost: totalRight,
+        netSavings,
+        leftEndChurnPct: left[11].monthlyChurnPct,
+        rightEndChurnPct: right[11].monthlyChurnPct,
+        reclaimedHoursYr: right[11].reclaimedHoursYr,
+        leftHeroQuitMonth: leftRaw.heroQuitMonth,
+        rightHeroQuitMonth: rightRaw.heroQuitMonth
+      }
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 7. Export 3: runMonteCarloSavings(config, interventions, trials = 100)
+  // --------------------------------------------------------------------------
+
+  function runMonteCarloSavings(config, interventions, trials) {
+    const cfg = sanitizeConfig(config);
+    const iv = sanitizeInterventions(interventions);
+    const nTrials = Math.round(clamp(Number(trials) || 100, 20, 500));
+
+    const seedKey = [
+      cfg.industryKey, cfg.regionKey, cfg.headcount, cfg.avgSalary,
+      cfg.replacementMult, cfg.baseChurn, cfg.rampMonths,
+      iv.culturalScreen ? 1 : 0, iv.criticalZoneSOPs ? 1 : 0,
+      iv.existingToolsUnlock ? 1 : 0, iv.boundedAI ? 1 : 0
+    ].join('|');
+    const rng = mulberry32(hashString(seedKey));
+
+    const leftByMonth = Array.from({ length: 12 }, () => new Float64Array(nTrials));
+    const rightByMonth = Array.from({ length: 12 }, () => new Float64Array(nTrials));
+    const savingsArr = new Float64Array(nTrials);
+
+    const tmpL = new Float64Array(12);
+    const tmpR = new Float64Array(12);
+    const monthJitter = new Float64Array(12);
+    const heroJitter = new Float64Array(12);
+
+    for (let t = 0; t < nTrials; t++) {
+      for (let m = 0; m < 12; m++) {
+        monthJitter[m] = clamp(1 + randNormal(rng) * 0.08, 0.78, 1.24);
+        heroJitter[m] = clamp(randNormal(rng) * 2.5, -6, 6);
+      }
+      const shocks = {
+        churnJitter: clamp(1 + randNormal(rng) * 0.11, 0.75, 1.30),
+        rampJitter: clamp(1 + randNormal(rng) * 0.10, 0.78, 1.28),
+        utilJitter: clamp(1 + randNormal(rng) * 0.09, 0.80, 1.22),
+        complianceJitter: clamp(1 + randNormal(rng) * 0.18, 0.65, 1.45),
+        heroThreshold: clamp(90 + randNormal(rng) * 2.2, 86, 94),
+        monthJitter,
+        heroJitter
+      };
+
+      const resL = runTrialFast(cfg, iv, true, shocks, tmpL);
+      const resR = runTrialFast(cfg, iv, false, shocks, tmpR);
+
+      for (let m = 0; m < 12; m++) {
+        leftByMonth[m][t] = tmpL[m];
+        rightByMonth[m][t] = tmpR[m];
+      }
+      savingsArr[t] = resL.totalCost - resR.totalCost;
+    }
+
+    const sortedSavings = Array.from(savingsArr).sort((a, b) => a - b);
+    const monthlyBands = [];
+    for (let m = 0; m < 12; m++) {
+      const sL = Array.from(leftByMonth[m]).sort((a, b) => a - b);
+      const sR = Array.from(rightByMonth[m]).sort((a, b) => a - b);
+      monthlyBands.push({
+        month: m + 1,
+        leftP10: roundInt(percentile(sL, 10)),
+        leftP50: roundInt(percentile(sL, 50)),
+        leftP90: roundInt(percentile(sL, 90)),
+        rightP10: roundInt(percentile(sR, 10)),
+        rightP50: roundInt(percentile(sR, 50)),
+        rightP90: roundInt(percentile(sR, 90))
+      });
+    }
+
+    const baseTotal = simulateTimelineDetailed(cfg, { culturalScreen: false, criticalZoneSOPs: false, existingToolsUnlock: false, boundedAI: false }, false).totalCost;
+    const sequences = [
+      { label: 'Correct Order: Cultural Screen + SOPs + Existing Tools + Bounded AI', iv: { culturalScreen: true, criticalZoneSOPs: true, existingToolsUnlock: true, boundedAI: true } },
+      { label: 'People + SOPs + Existing Tools (Before AI)', iv: { culturalScreen: true, criticalZoneSOPs: true, existingToolsUnlock: true, boundedAI: false } },
+      { label: 'Cultural Screen + SOPs Only', iv: { culturalScreen: true, criticalZoneSOPs: true, existingToolsUnlock: false, boundedAI: false } },
+      { label: 'AI Bolted On Without SOPs (Wrong Order)', iv: { culturalScreen: false, criticalZoneSOPs: false, existingToolsUnlock: false, boundedAI: true } }
+    ].map((seq) => {
+      const tot = simulateTimelineDetailed(cfg, seq.iv, false).totalCost;
+      return { label: seq.label, totalCost: roundInt(tot), deltaVsBaseline: roundInt(baseTotal - tot) };
+    }).sort((a, b) => b.deltaVsBaseline - a.deltaVsBaseline);
+
+    return {
+      trials: nTrials,
+      p10: roundInt(percentile(sortedSavings, 10)),
+      p50: roundInt(percentile(sortedSavings, 50)),
+      p90: roundInt(percentile(sortedSavings, 90)),
+      monthlyBands,
+      optimalOrderRank: sequences
+    };
+  }
+
+  return {
+    parseCustomBusiness,
+    runSplitSimulation,
+    runMonteCarloSavings
+  };
+})();
+
+const parseCustomBusiness = WorkerSimEngine.parseCustomBusiness;
+const runSplitSimulation = WorkerSimEngine.runSplitSimulation;
+const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
+
+
+/* ===== INTERACTIVE UI CONTROLLER ===== */
+(function () {
+  'use strict';
+
+  const STAGE_DEFS = [
+    { id: 1, cx: 190, cy: 82, critical: false, anchor: 'middle', lx: 190, ly1: 26, ly2: 38, t1: '1. Recruitment', t2: '& Selection' },
+    { id: 2, cx: 268, cy: 127, critical: true,  anchor: 'start',  lx: 304, ly1: 122, ly2: 134, t1: '2. Onboarding', t2: '& Orientation' },
+    { id: 3, cx: 268, cy: 217, critical: true,  anchor: 'start',  lx: 304, ly1: 212, ly2: 224, t1: '3. Training &', t2: 'Development' },
+    { id: 4, cx: 190, cy: 262, critical: false, anchor: 'middle', lx: 190, ly1: 310, ly2: 322, t1: '4. Performance', t2: '& Growth' },
+    { id: 5, cx: 112, cy: 217, critical: false, anchor: 'end',    lx: 76,  ly1: 212, ly2: 224, t1: '5. Retention &', t2: 'Engagement' },
+    { id: 6, cx: 112, cy: 127, critical: false, anchor: 'end',    lx: 76,  ly1: 122, ly2: 134, t1: '6. Transition', t2: 'or Departure' }
+  ];
+
+  const INDUSTRY_CLUES = {
+    energy: 'Field crews, OHS, dispatch',
+    manufacturing: 'Shop floor, ERP, QA',
+    healthcare: 'Front desk, HIPAA, EHR',
+    trades: 'Apprentices, sites, safety',
+    professional: 'Client delivery, peak seasons'
+  };
+
+  const state = {
+    step: 1,
+    industryKey: 'energy',
+    regionKey: 'alberta',
+    headcount: 58,
+    customParsed: null,
+    month: 1,
+    playing: false,
+    speedMs: 800,
+    timerId: null,
+    whatIfOpen: false,
+    interventions: {
+      culturalScreen: true,
+      criticalZoneSOPs: true,
+      existingToolsUnlock: true,
+      boundedAI: true
+    },
+    inspectorTab: 'worker',
+    selectedWorker: { side: 'left', id: 'W01' },
+    ctx: null,
+    sim: null,
+    mc: null
+  };
+
+  function fmtCurrency(val, sym) {
+    const s = sym || '$';
+    const v = Math.round(val || 0);
+    if (v >= 1000000) return `${s}${(v / 1000000).toFixed(2)}M`;
+    if (v >= 1000) return `${s}${Math.round(v / 1000)}k`;
+    return `${s}${v}`;
+  }
+
+  function fmtFullCurrency(val, sym) {
+    return `${sym || '$'}${Math.round(val || 0).toLocaleString()}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getWorkerXY(stageIdx, slotIdx, countInStage) {
+    const st = STAGE_DEFS[Math.max(0, Math.min(5, stageIdx))];
+    const cx = st.cx, cy = st.cy;
+    if (countInStage <= 1) return { x: cx, y: cy };
+    let r = 0, angle = 0;
+    if (countInStage <= 6) {
+      r = 10.5;
+      angle = (2 * Math.PI * slotIdx) / countInStage - Math.PI / 2;
+    } else if (slotIdx === 0) {
+      return { x: cx, y: cy };
+    } else if (slotIdx <= 6) {
+      const ring1Count = Math.min(6, countInStage - 1);
+      r = 10;
+      angle = (2 * Math.PI * (slotIdx - 1)) / ring1Count - Math.PI / 2;
+    } else {
+      const ring2Count = countInStage - 7;
+      r = 19;
+      angle = (2 * Math.PI * (slotIdx - 7)) / ring2Count - Math.PI / 2 + 0.28;
+    }
+    return {
+      x: +(cx + r * Math.cos(angle)).toFixed(1),
+      y: +(cy + r * Math.sin(angle)).toFixed(1)
+    };
+  }
+
+  function healthColor(health) {
+    if (health === 'healthy') return '#059669';
+    if (health === 'strained') return '#D97706';
+    return '#DC2626';
+  }
+
+  // ---- Recompute Simulation + Monte Carlo ----
+  function recompute() {
+    const overrides = { headcount: state.headcount };
+    if (state.customParsed && state.customParsed.matched) {
+      if (state.customParsed.detectedTools.length > 0) overrides.tools = state.customParsed.detectedTools;
+      if (state.customParsed.customRole) overrides.newHireRole = state.customParsed.customRole;
+      if (state.customParsed.customPain) {
+        overrides.companyName = `Custom ${INDUSTRIES[state.industryKey].shortName} Team (${REGIONS[state.regionKey].shortName})`;
+      }
+    }
+    state.ctx = buildCompanyContext(state.industryKey, state.regionKey, overrides);
+    const simCfg = {
+      industryKey: state.industryKey,
+      regionKey: state.regionKey,
+      headcount: state.ctx.headcount,
+      avgSalary: state.ctx.avgSalary,
+      replacementMult: state.ctx.replacementMult,
+      baseChurn: state.ctx.baseChurn,
+      rampMonths: state.ctx.rampMonths,
+      baseToolUtil: 0.05,
+      heroRole: state.ctx.heroRole,
+      newHireRole: state.ctx.newHireRole,
+      tools: state.ctx.tools,
+      regionComplianceMonth: 8
+    };
+    state.sim = runSplitSimulation(simCfg, state.interventions);
+    state.mc = runMonteCarloSavings(simCfg, state.interventions, 100);
+  }
+
+  // ---- Step 1 Rendering ----
+  function renderStep1() {
+    const indGrid = document.getElementById('industryGrid');
+    indGrid.innerHTML = Object.keys(INDUSTRIES).map((key) => {
+      const ind = INDUSTRIES[key];
+      const sel = key === state.industryKey ? 'selected' : '';
+      return `
+        <button class="ind-card ${sel}" onclick="selectIndustry('${key}')">
+          <div class="ind-name">${escapeHtml(ind.shortName)}</div>
+          <div class="ind-clue">${escapeHtml(INDUSTRY_CLUES[key] || '')}</div>
+          <div class="ind-meta">${ind.defaultHeadcount} staff avg</div>
+        </button>`;
+    }).join('');
+
+    const regPills = document.getElementById('regionPills');
+    regPills.innerHTML = Object.keys(REGIONS).map((key) => {
+      const reg = REGIONS[key];
+      const sel = key === state.regionKey ? 'selected' : '';
+      return `<button class="pill-btn ${sel}" onclick="selectRegion('${key}')">${escapeHtml(reg.name)}</button>`;
+    }).join('');
+
+    const activeReg = REGIONS[state.regionKey];
+    document.getElementById('regionHint').textContent = `Active local anchors: ${activeReg.statutoryAnchors[0]}.`;
+    document.getElementById('hcSlider').value = state.headcount;
+    document.getElementById('hcDisplay').textContent = `${state.headcount} employees`;
+  }
+
+  function renderParsedChips() {
+    const el = document.getElementById('parsedChips');
+    const p = state.customParsed;
+    if (!p || !p.matched) {
+      el.innerHTML = '';
+      return;
+    }
+    const chips = [];
+    chips.push(`<span class="p-chip navy">Industry: ${escapeHtml(INDUSTRIES[p.industryKey].shortName)}</span>`);
+    chips.push(`<span class="p-chip navy">Region: ${escapeHtml(REGIONS[p.regionKey].shortName)}</span>`);
+    if (p.headcount) chips.push(`<span class="p-chip">Headcount: ${p.headcount}</span>`);
+    if (p.detectedTools.length) chips.push(`<span class="p-chip">Tools: ${escapeHtml(p.detectedTools.slice(0, 3).join(', '))}</span>`);
+    if (p.customRole) chips.push(`<span class="p-chip">Focus Role: ${escapeHtml(p.customRole)}</span>`);
+    if (p.customPain) chips.push(`<span class="p-chip">Pain Signal: ${escapeHtml(p.customPain)}</span>`);
+    el.innerHTML = chips.join('');
+  }
+
+  // ---- Step 2: Lifecycle SVG Skeleton & Dynamic Update ----
+  function initLifecycleSvg(svgId) {
+    const svg = document.getElementById(svgId);
+    const arrowAngles = [-60, 0, 60, 120, 180, 240];
+    const arrows = arrowAngles.map((deg) => {
+      const rad = (deg * Math.PI) / 180;
+      const mx = +(190 + 90 * Math.cos(rad)).toFixed(1);
+      const my = +(172 + 90 * Math.sin(rad)).toFixed(1);
+      return `<path d="M -4 -3 L 3 0 L -4 3" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" transform="translate(${mx},${my}) rotate(${deg + 90})" />`;
+    }).join('');
+
+    const stageCircles = STAGE_DEFS.map((st) => {
+      const fill = st.critical ? '#FEF3C7' : '#FFFFFF';
+      const stroke = st.critical ? '#D97706' : '#CBD2DF';
+      const sw = st.critical ? '2.2' : '1.6';
+      const l1Color = st.critical ? '#92400E' : '#0F172A';
+      return `
+        <circle cx="${st.cx}" cy="${st.cy}" r="29" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />
+        <text x="${st.lx}" y="${st.ly1}" text-anchor="${st.anchor}" font-size="10.5" font-weight="700" fill="${l1Color}">${st.t1}</text>
+        <text x="${st.lx}" y="${st.ly2}" text-anchor="${st.anchor}" font-size="10.5" font-weight="500" fill="#526075">${st.t2}</text>
+      `;
+    }).join('');
+
+    svg.innerHTML = `
+      <path d="M 268 127 A 90 90 0 0 1 268 217" fill="none" stroke="#F59E0B" stroke-opacity="0.18" stroke-width="64" stroke-linecap="round" />
+      <circle cx="190" cy="172" r="90" fill="none" stroke="#E2E5EC" stroke-width="1.5" stroke-dasharray="3 3" />
+      ${arrows}
+      <circle cx="190" cy="172" r="44" fill="#FAF9F6" stroke="#E2E5EC" stroke-width="1.4" />
+      <text id="${svgId}-hubMain" x="190" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#132238">Worker</text>
+      <text id="${svgId}-hubSub" x="190" y="182" text-anchor="middle" font-size="10" font-weight="600" fill="#526075">Lifecycle</text>
+      ${stageCircles}
+      <rect x="303" y="163" width="72" height="18" rx="9" fill="#FEF3C7" stroke="#D97706" stroke-width="1" />
+      <text x="339" y="175" text-anchor="middle" font-size="7.5" font-weight="700" fill="#B45309" letter-spacing="0.04em">CRITICAL ZONE</text>
+      <g id="${svgId}-workers"></g>
+    `;
+  }
+
+  function renderWorkersOnSvg(svgId, tipId, side, workers, snap) {
+    const layer = document.getElementById(`${svgId}-workers`);
+    const hubMain = document.getElementById(`${svgId}-hubMain`);
+    const hubSub = document.getElementById(`${svgId}-hubSub`);
+    if (hubMain && hubSub) {
+      hubMain.textContent = `Month ${snap.month}`;
+      hubSub.textContent = side === 'left'
+        ? `${snap.monthlyChurnPct}% churn`
+        : `${snap.monthlyChurnPct}% churn`;
+    }
+
+    // Group workers by stageIdx to pack cleanly inside NODE_R = 29
+    const byStage = [[], [], [], [], [], []];
+    workers.forEach((w) => { byStage[w.stageIdx].push(w); });
+
+    const posMap = {};
+    byStage.forEach((arr, sIdx) => {
+      arr.forEach((w, slotIdx) => {
+        posMap[w.id] = getWorkerXY(sIdx, slotIdx, arr.length);
+      });
+    });
+
+    // Reuse existing <g> nodes so CSS transform animates smoothly between months!
+    if (layer.children.length === 0) {
+      workers.forEach((w) => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'worker-dot');
+        g.setAttribute('data-wid', w.id);
+        g.innerHTML = `
+          <circle class="pulse-ring hidden" r="5" />
+          <circle r="8.5" fill="transparent" />
+          ${w.isHero ? '<circle class="hero-halo" r="6.8" fill="none" stroke="#132238" stroke-width="1" stroke-dasharray="2 1.5" />' : ''}
+          <circle class="dot-core" r="${w.isHero ? 5.1 : 4.2}" fill="#059669" stroke="#FFFFFF" stroke-width="1.2" />
+        `;
+        g.addEventListener('mouseenter', (ev) => showWorkerTip(ev, svgId, tipId, side, w.id));
+        g.addEventListener('mouseleave', () => hideWorkerTip(tipId));
+        g.addEventListener('click', () => selectWorkerNode(side, w.id));
+        layer.appendChild(g);
+      });
+    }
+
+    const rosterNames = state.ctx.workers;
+    Array.from(layer.children).forEach((g, idx) => {
+      const w = workers[idx];
+      if (!w) return;
+      const realName = rosterNames[idx] ? rosterNames[idx].name : w.name;
+      const pos = posMap[w.id] || { x: 190, y: 172 };
+      g.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
+
+      const isSel = state.selectedWorker.side === side && state.selectedWorker.id === w.id;
+      g.classList.toggle('selected', isSel);
+
+      const core = g.querySelector('.dot-core');
+      core.setAttribute('fill', healthColor(w.health));
+
+      const pulse = g.querySelector('.pulse-ring');
+      const shouldPulse = (w.isHero && (w.health === 'departed' || w.health === 'risk')) || (w.health === 'departed' && snap.month >= 5 && idx < 4);
+      pulse.classList.toggle('hidden', !shouldPulse);
+
+      g.dataset.label = `${realName} (${w.role})`;
+      g.dataset.stage = `${STAGE_DEFS[w.stageIdx].t1} ${STAGE_DEFS[w.stageIdx].t2}`;
+      g.dataset.health = w.health;
+    });
+  }
+
+  function showWorkerTip(ev, svgId, tipId, side, wid) {
+    const tip = document.getElementById(tipId);
+    const wrap = document.getElementById(svgId).parentElement;
+    const g = ev.currentTarget;
+    const wRect = wrap.getBoundingClientRect();
+    const gRect = g.getBoundingClientRect();
+    tip.innerHTML = `
+      <div style="font-weight:700;">${escapeHtml(g.dataset.label)}</div>
+      <div style="color:#CBD5E1;">${escapeHtml(g.dataset.stage)} • Status: ${escapeHtml(g.dataset.health)}</div>
+      <div style="color:#FDE68A; font-size:10.5px; margin-top:2px;">Click to inspect quote</div>
+    `;
+    const left = Math.max(8, Math.min(wRect.width - 210, gRect.left - wRect.left + 12));
+    const top = Math.max(8, gRect.top - wRect.top - 52);
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+    tip.classList.add('show');
+  }
+
+  function hideWorkerTip(tipId) {
+    document.getElementById(tipId).classList.remove('show');
+  }
+
+  function selectWorkerNode(side, wid) {
+    state.selectedWorker = { side, id: wid };
+    state.inspectorTab = 'worker';
+    renderStep2();
+  }
+
+  // ---- Divergence SVG Chart (viewBox 540x210) ----
+  function renderDivergenceChart() {
+    const svg = document.getElementById('divergenceSvg');
+    const bands = state.mc.monthlyBands;
+    const leftP50 = bands.map(b => b.leftP50);
+    const leftP10 = bands.map(b => b.leftP10);
+    const leftP90 = bands.map(b => b.leftP90);
+    const rightP50 = bands.map(b => b.rightP50);
+    const rightP10 = bands.map(b => b.rightP10);
+    const rightP90 = bands.map(b => b.rightP90);
+
+    const CHART = { W: 540, H: 210, padL: 56, padR: 20, padT: 18, padB: 30 };
+    const PLOT_W = CHART.W - CHART.padL - CHART.padR;
+    const PLOT_H = CHART.H - CHART.padT - CHART.padB;
+    const xForMonth = (m) => CHART.padL + ((m - 1) / 11) * PLOT_W;
+
+    const rawMax = Math.max(...leftP90, ...rightP90, 20000);
+    const step = rawMax <= 120000 ? 30000 : (rawMax <= 240000 ? 60000 : (rawMax <= 400000 ? 100000 : Math.ceil(rawMax / 4 / 50000) * 50000));
+    const yMax = Math.ceil(rawMax / step) * step;
+    const ticks = [0, 0.25, 0.5, 0.75, 1].map(t => Math.round(yMax * t));
+    const yForCost = (v) => CHART.padT + PLOT_H - (Math.max(0, v) / yMax) * PLOT_H;
+
+    const buildLine = (arr) => arr.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xForMonth(i + 1).toFixed(1)} ${yForCost(v).toFixed(1)}`).join(' ');
+    const buildBand = (p10, p90) => {
+      const top = p90.map((v, i) => `${i === 0 ? 'M' : 'L'} ${xForMonth(i + 1).toFixed(1)} ${yForCost(v).toFixed(1)}`);
+      const bot = [...p10].reverse().map((v, idx) => {
+        const i = p10.length - 1 - idx;
+        return `L ${xForMonth(i + 1).toFixed(1)} ${yForCost(v).toFixed(1)}`;
+      });
+      return `${top.join(' ')} ${bot.join(' ')} Z`;
+    };
+
+    const gridSvg = ticks.map((t) => {
+      const y = yForCost(t).toFixed(1);
+      return `<line x1="${CHART.padL}" y1="${y}" x2="${CHART.W - CHART.padR}" y2="${y}" stroke="#E2E5EC" stroke-width="1" />
+              <text x="48" y="${+y + 3}" text-anchor="end" font-size="10" fill="#64748B" font-family="ui-monospace, monospace">${fmtCurrency(t)}</text>`;
+    }).join('');
+
+    const xLabels = Array.from({ length: 12 }, (_, i) => {
+      const m = i + 1;
+      const active = m === state.month;
+      return `<text x="${xForMonth(m).toFixed(1)}" y="198" text-anchor="middle" font-size="10" font-weight="${active ? 700 : 500}" fill="${active ? '#132238' : '#64748B'}" font-family="ui-monospace, monospace">M${m}</text>`;
+    }).join('');
+
+    const curX = xForMonth(state.month).toFixed(1);
+    const curYL = yForCost(leftP50[state.month - 1]).toFixed(1);
+    const curYR = yForCost(rightP50[state.month - 1]).toFixed(1);
+    const rightStroke = state.sim.orderStatus === 'wrong' ? '#D97706' : '#059669';
+
+    const clickCols = Array.from({ length: 12 }, (_, i) => {
+      const m = i + 1;
+      const cx = xForMonth(m) - 21;
+      return `<rect x="${cx.toFixed(1)}" y="${CHART.padT}" width="42" height="${PLOT_H}" fill="transparent" style="cursor:pointer;" onclick="setMonth(${m})" />`;
+    }).join('');
+
+    svg.innerHTML = `
+      ${gridSvg}
+      ${xLabels}
+      <path d="${buildBand(leftP10, leftP90)}" fill="#DC2626" fill-opacity="0.10" />
+      <path d="${buildBand(rightP10, rightP90)}" fill="${rightStroke}" fill-opacity="0.14" />
+      <path d="${buildLine(leftP50)}" fill="none" stroke="#DC2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="${buildLine(rightP50)}" fill="none" stroke="${rightStroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <line x1="${curX}" y1="${CHART.padT}" x2="${curX}" y2="${CHART.padT + PLOT_H}" stroke="#132238" stroke-dasharray="4 3" stroke-width="1.3" />
+      <line x1="${curX}" y1="${curYL}" x2="${curX}" y2="${curYR}" stroke="#059669" stroke-width="3.5" stroke-opacity="0.45" />
+      <circle cx="${curX}" cy="${curYL}" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="2" />
+      <circle cx="${curX}" cy="${curYR}" r="4.5" fill="${rightStroke}" stroke="#FFFFFF" stroke-width="2" />
+      ${clickCols}
+    `;
+
+    const sav = Math.max(0, state.mc.p50);
+    const savBadge = document.getElementById('chartSavingsBadge');
+    if (state.sim.orderStatus === 'wrong') {
+      savBadge.textContent = 'Wrong Order: No Savings (Rework Penalty)';
+      savBadge.style.background = 'var(--crimson-50)';
+      savBadge.style.color = 'var(--crimson-700)';
+      savBadge.style.borderColor = 'var(--crimson-200)';
+    } else {
+      savBadge.textContent = `Projected 12-Mo Savings: ${fmtCurrency(sav)}`;
+      savBadge.style.background = 'var(--emerald-50)';
+      savBadge.style.color = 'var(--emerald-700)';
+      savBadge.style.borderColor = 'var(--emerald-200)';
+    }
+    document.getElementById('mcRangeLabel').textContent = `90% Confidence: ${fmtCurrency(Math.max(0, state.mc.p10))} - ${fmtCurrency(Math.max(0, state.mc.p90))}`;
+  }
+
+  // ---- 3-Tab Inspector ----
+  function renderInspector() {
+    ['worker', 'trace', 'rules'].forEach((t) => {
+      document.getElementById(`insp-tab-${t}`).classList.toggle('active', state.inspectorTab === t);
+    });
+    const body = document.getElementById('inspectorBody');
+    const snapL = state.sim.left[state.month - 1];
+    const snapR = state.sim.right[state.month - 1];
+
+    if (state.inspectorTab === 'worker') {
+      const side = state.selectedWorker.side;
+      const snap = side === 'left' ? snapL : snapR;
+      const idx = Math.max(0, parseInt(state.selectedWorker.id.slice(1), 10) - 1);
+      const w = snap.workers[idx] || snap.workers[0];
+      const realWorker = state.ctx.workers[idx] || state.ctx.workers[0];
+      const stageTxt = `${STAGE_DEFS[w.stageIdx].t1} ${STAGE_DEFS[w.stageIdx].t2}`;
+
+      let quote = '';
+      if (side === 'left' || snap.wrongOrderAI) {
+        if (w.isHero) quote = state.ctx.causalExitInterviews.hero_burnout.quote;
+        else if (w.causeCode.includes('COMPLIANCE')) quote = state.ctx.causalExitInterviews.compliance_pressure.quote;
+        else quote = state.ctx.causalExitInterviews.onboarding_gap.quote;
+      } else {
+        quote = w.isHero ? state.ctx.thrivingPulseQuotes[1].quote : state.ctx.thrivingPulseQuotes[0].quote;
+      }
+
+      const cardCls = (side === 'left' || w.health === 'departed' || w.health === 'risk') ? 'crimson' : 'emerald';
+      const badgeCls = cardCls === 'crimson' ? 'crimson' : 'emerald';
+      const syncedCauseStory = String(w.causeStory || '').split(w.name).join(realWorker.name);
+      body.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:14px; font-weight:700; color:var(--navy-900);">${escapeHtml(realWorker.name)} • ${escapeHtml(w.role)}</div>
+            <div style="font-size:11.5px; color:var(--ink-500);">${side === 'left' ? 'Timeline A (AI-First Trap)' : 'Timeline B (Correct Order)'} • ${escapeHtml(stageTxt)} • Tenure: ${w.tenureMonths} mo</div>
+          </div>
+          <span class="status-badge ${badgeCls}">${w.isHero ? 'Senior Hero • ' : ''}${escapeHtml(w.health)}</span>
+        </div>
+        <div class="quote-card ${cardCls}">"${escapeHtml(quote)}"</div>
+        <div style="font-size:12px; color:var(--ink-700);">
+          <strong>Simulated Causal Trigger (Month ${state.month}):</strong> ${escapeHtml(syncedCauseStory)}
+        </div>
+        <div style="font-size:11px; color:var(--ink-400); margin-top:auto;">
+          Tip: Click any worker dot on either circular lifecycle above to inspect their state in real time.
+        </div>
+      `;
+    } else if (state.inspectorTab === 'trace') {
+      const stepsHtml = state.ctx.aiFailureTrace.map((st) => `
+        <div class="trace-item">
+          <div class="trace-num">${st.step}</div>
+          <div>
+            <div class="trace-phase">${escapeHtml(st.phase)} • ${escapeHtml(st.systemSource)}</div>
+            <div style="font-size:12.5px; font-weight:700; color:var(--ink-900);">${escapeHtml(st.title)}</div>
+            <div class="trace-txt">${escapeHtml(st.detail)}</div>
+          </div>
+        </div>
+      `).join('');
+      body.innerHTML = `
+        <div style="font-size:12px; color:var(--ink-500);">
+          Why "AI-First" fails in Month 3 for <strong>${escapeHtml(state.ctx.companyName)}</strong> (${escapeHtml(state.ctx.regionName)}):
+        </div>
+        <div class="trace-list">${stepsHtml}</div>
+      `;
+    } else {
+      const ranks = state.mc.optimalOrderRank.map((r) => `
+        <div class="rank-row">
+          <span>${escapeHtml(r.label)}</span>
+          <span class="num" style="font-weight:700; color:${r.deltaVsBaseline >= 0 ? 'var(--emerald-700)' : 'var(--crimson-700)'};">${r.deltaVsBaseline >= 0 ? '+' : ''}${fmtCurrency(r.deltaVsBaseline)}</span>
+        </div>
+      `).join('');
+
+      body.innerHTML = `
+        <div style="font-size:12px; color:var(--ink-700);">
+          <strong>Active Regional Rule:</strong> ${escapeHtml(state.ctx.complianceShock.statute)}<br/>
+          <span style="color:var(--crimson-700); font-weight:600;">Exposure:</span> ${escapeHtml(state.ctx.complianceShock.fineExposure)}
+        </div>
+        <div>
+          <div style="font-size:11.5px; font-weight:700; color:var(--navy-900); margin-bottom:5px;">Sequence Optimizer Proof (12-Mo Delta vs. Do Nothing)</div>
+          <div style="display:flex; flex-direction:column; gap:5px;">${ranks}</div>
+        </div>
+        <div style="font-size:11px; color:var(--ink-500); border-top:1px solid var(--border); padding-top:8px;">
+          <strong>Public Sources:</strong> ${escapeHtml(state.ctx.sources.join(' | '))}
+        </div>
+      `;
+    }
+  }
+
+  // ---- Step 2 Full Render ----
+  function renderStep2() {
+    const snapL = state.sim.left[state.month - 1];
+    const snapR = state.sim.right[state.month - 1];
+
+    document.getElementById('arenaCoTag').textContent =
+      `${state.ctx.headcount}-person ${state.ctx.industryShortName} • ${state.ctx.regionShortName}`;
+    document.getElementById('monthSlider').value = state.month;
+    document.getElementById('monthCounter').textContent = `Month ${state.month} / 12`;
+
+    // What-If toggles
+    const iv = state.interventions;
+    const activeCnt = Object.values(iv).filter(Boolean).length;
+    document.getElementById('whatIfToggleBtn').textContent = `Customize Sequence (${activeCnt}/4)`;
+    const setWi = (id, key, label, extra) => {
+      const btn = document.getElementById(id);
+      const on = iv[key];
+      btn.textContent = `${on ? '[x]' : '[ ]'} ${label}`;
+      btn.className = `wi-toggle ${on ? 'on' : ''} ${extra || ''}`;
+    };
+    setWi('wi-culturalScreen', 'culturalScreen', '1. Cultural Screen');
+    setWi('wi-criticalZoneSOPs', 'criticalZoneSOPs', '2. Critical-Zone SOPs', 'amber');
+    setWi('wi-existingToolsUnlock', 'existingToolsUnlock', '3. Existing Tools (5%->40%)');
+    setWi('wi-boundedAI', 'boundedAI', '4. Bounded AI Last', (iv.boundedAI && !iv.criticalZoneSOPs) ? 'danger' : '');
+
+    const orderPill = document.getElementById('orderStatusPill');
+    orderPill.className = `order-pill ${state.sim.orderStatus}`;
+    orderPill.textContent = state.sim.orderStatus === 'correct'
+      ? 'Correct Order Active'
+      : (state.sim.orderStatus === 'wrong' ? 'Wrong Order Warning: AI Before SOPs!' : 'Partial Sequence Active');
+
+    // Left KPIs
+    document.getElementById('kpiLeftCost').textContent = fmtCurrency(snapL.cumulativeCost);
+    document.getElementById('kpiLeftChurn').textContent = `${snapL.monthlyChurnPct}%`;
+    document.getElementById('kpiLeftHero').textContent = `${snapL.heroLoadPct}%`;
+    document.getElementById('kpiLeftHeroSub').textContent = snapL.heroQuitMonth && state.month >= snapL.heroQuitMonth
+      ? `Hero quit in Month ${snapL.heroQuitMonth}!`
+      : 'Quits above 90%';
+    document.getElementById('leftStatusBadge').textContent = state.month < 3 ? 'AI Bolted On' : (state.month < 5 ? 'AI Rework Spike' : (state.month < 8 ? 'Hero Burnout Exit' : 'Compliance Shock'));
+
+    // Right KPIs
+    const rightCard = document.getElementById('rightTimelineCard');
+    rightCard.classList.toggle('wrong-order', state.sim.orderStatus === 'wrong');
+    const rCostEl = document.getElementById('kpiRightCost');
+    rCostEl.textContent = fmtCurrency(snapR.cumulativeCost);
+    rCostEl.style.color = state.sim.orderStatus === 'wrong' ? 'var(--crimson-600)' : 'var(--emerald-600)';
+    document.getElementById('kpiRightChurn').textContent = `${snapR.monthlyChurnPct}%`;
+    document.getElementById('kpiRightTools').textContent = `${snapR.toolUtilPct}%`;
+    document.getElementById('kpiRightToolsSub').textContent = `${snapR.reclaimedHoursYr.toLocaleString()} hrs/yr reclaimed`;
+
+    const rBadge = document.getElementById('rightStatusBadge');
+    if (state.sim.orderStatus === 'wrong') {
+      rBadge.className = 'status-badge amber';
+      rBadge.textContent = 'Wrong Order!';
+    } else if (state.month <= 2) {
+      rBadge.className = 'status-badge emerald';
+      rBadge.textContent = '1. People First';
+    } else if (state.month <= 6) {
+      rBadge.className = 'status-badge emerald';
+      rBadge.textContent = '2. Systems & SOPs';
+    } else {
+      rBadge.className = 'status-badge emerald';
+      rBadge.textContent = '3. Bounded AI Active';
+    }
+
+    // Lifecycle SVGs
+    renderWorkersOnSvg('svgLeft', 'tipLeft', 'left', snapL.workers, snapL);
+    renderWorkersOnSvg('svgRight', 'tipRight', 'right', snapR.workers, snapR);
+
+    // Event Boxes
+    const leftBox = document.getElementById('leftEventBox');
+    leftBox.innerHTML = `
+      <div>
+        <div class="event-title">Month ${state.month}: ${escapeHtml(snapL.eventTitle)}</div>
+        <div class="event-detail">${escapeHtml(snapL.eventDetail)}</div>
+      </div>
+      <div class="event-foot">
+        <span style="font-size:11px; color:var(--crimson-700); font-weight:600;">Click any red dot above for Causal Exit Interview</span>
+        ${snapL.hasAITraceAlert ? `<button class="btn btn-crimson" onclick="openFailureTrace()">Inspect 4-Step AI Failure Trace -&gt;</button>` : ''}
+      </div>
+    `;
+
+    const rightBox = document.getElementById('rightEventBox');
+    rightBox.className = `event-box ${state.sim.orderStatus === 'wrong' ? 'amber' : 'emerald'}`;
+    rightBox.innerHTML = `
+      <div>
+        <div class="event-title">Month ${state.month}: ${escapeHtml(snapR.eventTitle)}</div>
+        <div class="event-detail">${escapeHtml(snapR.eventDetail)}</div>
+      </div>
+      <div class="event-foot">
+        <span style="font-size:11px; color:${state.sim.orderStatus === 'wrong' ? 'var(--amber-700)' : 'var(--emerald-700)'}; font-weight:600;">
+          ${state.sim.orderStatus === 'wrong' ? 'Enable Critical-Zone SOPs in Customize Sequence to clear penalty' : '0 Layoffs • Reclaimed hours shift into coaching & client growth'}
+        </span>
+      </div>
+    `;
+
+    renderDivergenceChart();
+    renderInspector();
+  }
+
+  // ---- Step 3: 1-Page Executive Plain Read ----
+  function renderStep3() {
+    const ctx = state.ctx;
+    const sum = state.sim.summary;
+    const mc = state.mc;
+
+    document.getElementById('prCompanyTitle').textContent = ctx.companyName;
+    document.getElementById('prCompanySub').textContent =
+      `${ctx.headcount} employees • ${ctx.industryName} • ${ctx.regionName} • Tools: ${ctx.tools.join(', ')}`;
+
+    document.getElementById('prSavingsRange').textContent = `${fmtCurrency(Math.max(0, mc.p10))} - ${fmtCurrency(Math.max(0, mc.p90))}`;
+    document.getElementById('prSavingsMedian').textContent = `Median projection: ${fmtFullCurrency(Math.max(0, mc.p50))} saved over 12 months`;
+    document.getElementById('prChurnDrop').textContent = `${sum.leftEndChurnPct}% -> ${sum.rightEndChurnPct}%`;
+    document.getElementById('prHoursVal').textContent = `${sum.reclaimedHoursYr.toLocaleString()} hrs/yr`;
+
+    const rd = ctx.readinessMap;
+    document.getElementById('prReadinessGrid').innerHTML = [
+      { cls: 'red', data: rd.red },
+      { cls: 'amber', data: rd.amber },
+      { cls: 'green', data: rd.green }
+    ].map(({ cls, data }) => `
+      <div class="rd-col ${cls}">
+        <div class="rd-head">${escapeHtml(data.tier)}: ${escapeHtml(data.phase)}</div>
+        <div class="rd-body">
+          <div style="font-weight:700; color:var(--ink-900); margin-bottom:4px;">${escapeHtml(data.partner)}</div>
+          <div style="color:var(--ink-500); margin-bottom:6px;">${escapeHtml(data.headline)}</div>
+          <ul>${data.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul>
+        </div>
+      </div>
+    `).join('');
+
+    const cs = ctx.complianceShock;
+    document.getElementById('prComplianceBlock').innerHTML = `
+      <div style="font-weight:700; color:var(--crimson-700); margin-bottom:4px;">${escapeHtml(cs.title)}</div>
+      <div style="color:var(--ink-700); margin-bottom:6px;">${escapeHtml(cs.summary)}</div>
+      <div style="font-size:11.5px;"><strong>Statute:</strong> ${escapeHtml(cs.statute)}</div>
+      <div style="font-size:11.5px; color:var(--crimson-700); margin-top:2px;"><strong>Potential Exposure:</strong> ${escapeHtml(cs.fineExposure)}</div>
+    `;
+
+    const totalH = Math.max(400, sum.reclaimedHoursYr);
+    const allocs = [
+      { label: '90-Day Coaching & Critical-Zone Mentoring', pct: 40, hrs: Math.round(totalH * 0.40) },
+      { label: 'Client Delivery Quality & Safety Verification', pct: 35, hrs: Math.round(totalH * 0.35) },
+      { label: 'Business Growth & Cross-Training Capacity', pct: 25, hrs: Math.round(totalH * 0.25) }
+    ];
+    document.getElementById('prReinvestBlock').innerHTML = allocs.map(a => `
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:11.5px;">
+          <span style="font-weight:600; color:var(--ink-700);">${a.label}</span>
+          <span class="num" style="font-weight:700; color:var(--emerald-700);">+${a.hrs.toLocaleString()} hrs/yr (${a.pct}%)</span>
+        </div>
+        <div class="reinvest-bar"><div class="reinvest-fill" style="width:${a.pct}%;"></div></div>
+      </div>
+    `).join('');
+
+    document.getElementById('prSourcesMini').textContent = `Benchmarks & citations: ${ctx.sources.join(' • ')}`;
+  }
+
+  // ---- Navigation & Global Handlers ----
+  window.goStep = function (stepNum) {
+    if (state.playing && stepNum !== 2) togglePlay();
+    state.step = stepNum;
+    [1, 2, 3].forEach((n) => {
+      document.getElementById(`view-step-${n}`).classList.toggle('hidden', n !== stepNum);
+      const btn = document.getElementById(`nav-step-${n}`);
+      btn.classList.toggle('active', n === stepNum);
+      btn.classList.toggle('done', n < stepNum);
+    });
+    document.getElementById('switchCoBtn').classList.toggle('hidden', stepNum === 1);
+    if (stepNum === 1) renderStep1();
+    if (stepNum === 2) { recompute(); renderStep2(); }
+    if (stepNum === 3) { recompute(); renderStep3(); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.selectIndustry = function (key) {
+    state.industryKey = key;
+    state.headcount = INDUSTRIES[key].defaultHeadcount;
+    state.customParsed = null;
+    document.getElementById('customBizInput').value = '';
+    renderParsedChips();
+    renderStep1();
+  };
+
+  window.selectRegion = function (key) {
+    state.regionKey = key;
+    renderStep1();
+  };
+
+  window.onHeadcountChange = function (val) {
+    state.headcount = parseInt(val, 10) || 50;
+    document.getElementById('hcDisplay').textContent = `${state.headcount} employees`;
+  };
+
+  window.onCustomInput = function (val) {
+    const parsed = parseCustomBusiness(val, state.industryKey, state.regionKey);
+    state.customParsed = parsed;
+    if (parsed.matched) {
+      state.industryKey = parsed.industryKey;
+      state.regionKey = parsed.regionKey;
+      if (parsed.headcount) state.headcount = parsed.headcount;
+      renderStep1();
+    }
+    renderParsedChips();
+  };
+
+  window.applyExample = function (text) {
+    const inp = document.getElementById('customBizInput');
+    inp.value = text;
+    window.onCustomInput(text);
+  };
+
+  window.launchSimulation = function () {
+    state.month = 1;
+    state.selectedWorker = { side: 'left', id: 'W01' };
+    state.inspectorTab = 'worker';
+    recompute();
+    window.goStep(2);
+    // Automatically start playback so the user immediately sees motion!
+    if (!state.playing) window.togglePlay();
+  };
+
+  window.togglePlay = function () {
+    if (state.playing) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+      state.playing = false;
+      document.getElementById('playBtn').textContent = state.month >= 12 ? 'Replay 12 Months' : 'Resume';
+      return;
+    }
+    if (state.month >= 12) state.month = 1;
+    state.playing = true;
+    document.getElementById('playBtn').textContent = 'Pause';
+    renderStep2();
+    state.timerId = setInterval(() => {
+      if (state.month < 12) {
+        state.month++;
+        renderStep2();
+      } else {
+        window.togglePlay();
+      }
+    }, state.speedMs);
+  };
+
+  window.resetSim = function () {
+    if (state.playing) window.togglePlay();
+    state.month = 1;
+    document.getElementById('playBtn').textContent = 'Play 12 Months';
+    renderStep2();
+  };
+
+  window.setMonth = function (m) {
+    if (state.playing) window.togglePlay();
+    state.month = Math.max(1, Math.min(12, m));
+    renderStep2();
+  };
+
+  window.setSpeed = function (ms, btn) {
+    state.speedMs = ms;
+    document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (state.playing) {
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if (state.month < 12) { state.month++; renderStep2(); }
+        else { window.togglePlay(); }
+      }, state.speedMs);
+    }
+  };
+
+  window.toggleWhatIf = function () {
+    state.whatIfOpen = !state.whatIfOpen;
+    document.getElementById('whatIfStrip').classList.toggle('hidden', !state.whatIfOpen);
+  };
+
+  window.toggleIntervention = function (key) {
+    state.interventions[key] = !state.interventions[key];
+    recompute();
+    renderStep2();
+  };
+
+  window.setInspectorTab = function (tab) {
+    state.inspectorTab = tab;
+    renderInspector();
+  };
+
+  window.openFailureTrace = function () {
+    state.inspectorTab = 'trace';
+    renderInspector();
+    document.getElementById('inspectorBody').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  window.showBookingModal = function () {
+    alert('Demo CTA: In the live partner portal, this links directly to P&A Alliance booking (wes@patersonconsulting.ca / ron@actionconsultants.ca) with your Plain Read pre-attached.');
+  };
+
+  // Boot
+  initLifecycleSvg('svgLeft');
+  initLifecycleSvg('svgRight');
+  recompute();
+  renderStep1();
+})();
+  </script>
+</body>
+</html>
