@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Worker Lifecycle Simulator | P&amp;A Alliance + Action Consultants</title>
+  <title>Workforce Lifecycle Navigator | P&amp;A Alliance + Action Consultants</title>
   <style>
     :root {
       --navy-950: #0D192B;
@@ -1163,7 +1163,7 @@
         </svg>
         <span class="brand-title">P&amp;A Alliance</span>
         <span class="brand-sub">/ Action Consultants</span>
-        <span class="brand-pill">Worker Lifecycle</span>
+        <span class="brand-pill">Workforce Lifecycle Navigator</span>
       </div>
 
       <nav class="step-nav" aria-label="Simulator Steps">
@@ -1215,11 +1215,11 @@
       <div>
         <label for="customBizInput" class="field-label" style="display:block;">Or Describe Any Specific Business in 1 Sentence (Auto-Tailoring)</label>
         <input id="customBizInput" class="nl-input" type="text" aria-label="Describe your business in 1 sentence"
-          placeholder="Example: 35-person vet clinic in Austin, Texas using Cornerstone and M365, vet techs burn out in 6 months"
+          placeholder="Example: 35-person dental clinic in Austin, Texas using Dentrix and M365, dental assistants burn out in 6 months"
           oninput="onCustomInput(this.value)" />
         <div class="example-chips">
           <span style="font-size:12px; color:var(--ink-400);">Quick presets:</span>
-          <button class="ex-chip" onclick="applyExample('We are a 35-person veterinary clinic in Austin, Texas using Cornerstone and Microsoft 365, and our vet techs burn out in 6 months')">35-person Austin vet clinic</button>
+          <button class="ex-chip" onclick="applyExample('We are a 35-person dental clinic in Austin, Texas using Dentrix and Microsoft 365, and our dental assistants burn out in 6 months')">35-person Austin dental clinic</button>
           <button class="ex-chip" onclick="applyExample('75-person custom glass fabrication shop in Calgary using Bluebeam and QuickBooks with tribal knowledge in 2 veteran machinists')">75-person Calgary glass shop</button>
           <button class="ex-chip" onclick="applyExample('45-person HVAC contractor in Ottawa using ServiceTitan and M365 where apprentices quit within 90 days')">45-person Ottawa HVAC firm</button>
         </div>
@@ -1390,7 +1390,7 @@
           <div class="kpi-box">
             <div class="kpi-lbl">Senior Lead Load</div>
             <div id="kpiRightHero" class="kpi-val num" style="color:var(--emerald-700);">58%</div>
-            <div id="kpiRightHeroSub" class="kpi-sub">Off the hero's rope</div>
+            <div id="kpiRightHeroSub" class="kpi-sub">Out of rescue mode</div>
           </div>
         </div>
 
@@ -1413,7 +1413,7 @@
       <span class="dl-item"><span class="dl-dot" style="background:var(--emerald-600);"></span>Thriving</span>
       <span class="dl-item"><span class="dl-dot" style="background:var(--amber-600);"></span>Strained</span>
       <span class="dl-item"><span class="dl-dot" style="background:var(--crimson-600);"></span>At Risk / Exited</span>
-      <span class="dl-item"><span class="dl-hero"><span></span></span>Senior Lead (Hero Anchor)</span>
+      <span class="dl-item"><span class="dl-hero"><span></span></span>Senior Lead (Key Veteran)</span>
       <span style="color:var(--ink-400);">• Click any worker dot to read their story below</span>
     </div>
 
@@ -1451,7 +1451,7 @@
         <!-- Expandable Reconciled Savings Breakdown -->
         <div class="benefit-accordion">
           <button id="benAccBtn" class="acc-trigger" aria-expanded="false" onclick="toggleBenefitStack()">
-            <span>See Reconciled Savings Breakdown</span>
+            <span>See How Savings Add Up</span>
             <span id="benCaret" style="font-size:11.5px; color:var(--ink-500);">Show</span>
           </button>
           <div id="benefitStackBody" class="benefit-list hidden"></div>
@@ -1462,7 +1462,7 @@
       <div class="card ev-card">
         <div class="insp-tabs" role="tablist" aria-label="Detail Inspector">
           <button id="insp-tab-worker" role="tab" aria-selected="true" class="insp-tab active" onclick="setInspectorTab('worker')">Worker Story</button>
-          <button id="insp-tab-trace" role="tab" aria-selected="false" class="insp-tab" onclick="setInspectorTab('trace')">4-Step AI Failure Trace</button>
+          <button id="insp-tab-trace" role="tab" aria-selected="false" class="insp-tab" onclick="setInspectorTab('trace')">Why AI Failed (4 Steps)</button>
           <button id="insp-tab-rules" role="tab" aria-selected="false" class="insp-tab" onclick="setInspectorTab('rules')">Assumptions &amp; Rules</button>
         </div>
         <div id="inspectorBody" class="insp-body"></div>
@@ -1525,7 +1525,7 @@
         <!-- Reconciled Savings Breakdown -->
         <div class="pr-panel break-avoid">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-            <span style="font-weight:700; color:var(--navy-900);">Where the 12-Month Savings Come From (Exact Reconciliation)</span>
+            <span style="font-weight:700; color:var(--navy-900);">Where the 12-Month Savings Come From (4 Clear Drivers)</span>
             <span style="font-size:11.5px; color:var(--ink-500);">Transparent drivers net of ongoing program upkeep</span>
           </div>
           <div id="prBenefitStack" class="benefit-list" style="margin-top:0;"></div>
@@ -1533,7 +1533,7 @@
 
         <!-- 3-Column Process Readiness Map -->
         <div class="break-avoid">
-          <div class="field-label" style="margin-bottom:8px;">Process Genesis &amp; Worker Lifecycle Readiness Map ("The Correct Order")</div>
+          <div class="field-label" style="margin-bottom:8px;">Worker Lifecycle Readiness Map ("The Correct Order")</div>
           <div id="prReadinessGrid" class="pr-readiness-grid"></div>
         </div>
 
@@ -1812,7 +1812,7 @@ const COMPLIANCE_MATRIX = {
     regulator: "OIPC Alberta / Alberta OHS",
     summary: "Outpatient clinics must verify staff training on HIA patient-record safeguards alongside documented OHS Part 2 clinic hazard and violence assessments. Informal front-desk onboarding risks reportable privacy breaches and OHS compliance orders.",
     citation: "Alberta Health Information Act (HIA) & Alberta OHS Code Parts 2 and 27",
-    fineExposure: "Up to $50,000 CAD (individual) or $500,000 CAD (organization) under HIA plus daily OHS penalties",
+    fineExposure: "Up to $200,000 CAD (individual) or $1,000,000 CAD (organization) under HIA plus daily OHS penalties",
     operationalTrigger: "unverified patient-chart intake routing without HIA privacy or OHS orientation sign-off"
   },
   "alberta:trades": {
@@ -2170,7 +2170,7 @@ function buildCompanyContext(industryKey, regionKey, customOverrides) {
       speakerRole: newHireRole,
       stage: "Onboarding & Training",
       metricHighlight: "40% to 12% early churn reduction",
-      quote: "The pre-technical culture screen matched me to a team that fits, mirroring Ron's 40% to 12% turnover turnaround. Having a clear 30-60-90 SOP checklist for " + tool2 + " and " + complianceShock.shortStatute + " meant I worked safely in week two without interrupting the " + heroRole + " all day."
+      quote: "The pre-technical culture screen matched me to a team that actually fits. Having a clear 30-60-90 SOP checklist for " + tool2 + " and " + complianceShock.shortStatute + " meant I worked safely in week two without interrupting the " + heroRole + " all day."
     },
     {
       id: "tools_and_zero_layoffs",
@@ -2326,7 +2326,7 @@ const WorkerSimEngine = (() => {
 
   const REGION_META = {
     alberta: { label: 'Alberta', complianceBody: 'Alberta OHS & Employment Standards' },
-    ontario: { label: 'Ontario', complianceBody: 'Ontario ESA & WSIB' },
+    ontario: { label: 'Ontario', complianceBody: 'Ontario MLITSD (OHSA & ESA)' },
     virginia: { label: 'Virginia', complianceBody: 'Virginia VOSH & DOL' },
     texas: { label: 'Texas', complianceBody: 'Texas TWC & OSHA' }
   };
@@ -3090,7 +3090,7 @@ const WorkerSimEngine = (() => {
             : 'HERO_ROPE_RELEASED';
           causeStory = causeCode === 'BOUNDED_AI_COACHING'
             ? `${name} reinvests reclaimed hours into 90-day coaching and leadership development (${round1(snap.heroLoad)}% load).`
-            : `${name} stepped off the hero's rope once SOPs documented critical workflows (${round1(snap.heroLoad)}% load).`;
+            : `${name} stepped out of rescue mode once SOPs documented critical workflows (${round1(snap.heroLoad)}% load).`;
         }
       } else if (isCore) {
         const cIdx = i - 1;
@@ -3228,8 +3228,8 @@ const WorkerSimEngine = (() => {
         1: ['AI-First Launch (Zero SOP Fix)', `AI tools turned on Month 1 atop undocumented workflows while ${primaryTool} sits at ${round1(snap.toolUtil * 100)}% utilization.`],
         2: ['Critical-Zone Friction Spikes', `New ${cfg.newHireRole} hires stall in Stages 2-3; senior leads absorb repetitive troubleshooting.`],
         3: ['Premature AI Failure Cascade', `AI automates contradictory tribal habits - rework surges and ${cfg.heroRole} load climbs to ${round1(snap.heroLoad)}%.`],
-        4: ['Hero Burnout Red Zone', `Veteran load hits ${round1(snap.heroLoad)}% with zero relief from SOPs or cultural screening.`],
-        5: ['Hero Capacity Crisis', `Critical-zone churn compounds as veteran leads push past sustainable load.`],
+        4: ['Senior Lead Burnout Red Zone', `Veteran load hits ${round1(snap.heroLoad)}% with zero relief from SOPs or cultural screening.`],
+        5: ['Senior Lead Capacity Crisis', `Critical-zone churn compounds as veteran leads push past sustainable load.`],
         6: ['Mentorship Vacuum Ripple', `Post-departure knowledge loss slows every new ${cfg.newHireRole} ramp cycle.`],
         7: ['Shadow Spreadsheets Return', `Staff bypass ${primaryTool} and AI prompts, reverting to manual workarounds.`],
         8: ['Audit & Documentation Drag', `Missing Stage 6 records create operational and compliance exposure.`],
@@ -3245,14 +3245,14 @@ const WorkerSimEngine = (() => {
     if (snap.wrongOrderAI) {
       if (snap.heroQuitThisMonth) {
         return {
-          eventTitle: `Wrong-Order Hero Exit (${cfg.heroRole})`,
+          eventTitle: `Wrong-Order Senior Lead Exit (${cfg.heroRole})`,
           eventDetail: `Activating AI without Stage 2-3 SOPs pushed ${cfg.heroRole} load to ${round1(snap.heroLoad)}%, triggering a preventable exit.`
         };
       }
       if (m === 3) {
         return {
           eventTitle: 'Wrong Order Penalty: AI Before SOPs',
-          eventDetail: `AI agents running without Critical-Zone SOPs amplify workflow errors - hero load climbs to ${round1(snap.heroLoad)}% and rework spikes.`
+          eventDetail: `AI agents running without Critical-Zone SOPs amplify workflow errors - senior lead load climbs to ${round1(snap.heroLoad)}% and rework spikes.`
         };
       }
       if (m === cfg.regionComplianceMonth) {
@@ -3697,20 +3697,27 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
   window.copyPartnerLink = function (btnEl) {
     const url = buildShareUrl();
     try { window.history.replaceState(null, '', '#' + url.split('#')[1]); } catch (_) {}
-    const markCopied = () => {
+    const flashBtn = (label) => {
       const span = btnEl.querySelector('span') || btnEl;
-      const oldTxt = span.textContent;
+      const oldTxt = span.dataset.origText || span.textContent;
+      span.dataset.origText = oldTxt;
       btnEl.classList.add('copied');
-      span.textContent = 'Copied Link';
+      span.textContent = label;
       setTimeout(() => {
         btnEl.classList.remove('copied');
         span.textContent = oldTxt;
-      }, 1800);
+      }, 2000);
     };
+    if (window.location.protocol === 'file:') {
+      flashBtn('Shareable Once Hosted');
+      return;
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(markCopied).catch(() => prompt('Copy shareable partner link:', url));
+      navigator.clipboard.writeText(url)
+        .then(() => flashBtn('Copied Link'))
+        .catch(() => flashBtn('URL Updated Above'));
     } else {
-      prompt('Copy shareable partner link:', url);
+      flashBtn('URL Updated Above');
     }
   };
 
@@ -3965,7 +3972,7 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
 
     const totalRow = `
       <div class="ben-total-row">
-        <span>${state.riskMode === 'conservative' ? 'Net 12-Month Savings (Conservative -25%)' : 'Net 12-Month Savings (Reconciled Total)'}</span>
+        <span>${state.riskMode === 'conservative' ? 'Net 12-Month Savings (Conservative -25%)' : 'Net 12-Month Savings (Total)'}</span>
         <span class="num" style="color:${exactNet > 0 && !wrong ? 'var(--emerald-700)' : 'var(--crimson-700)'};">${exactNet >= 0 ? '+' : ''}${fmtCurrency(exactNet)}</span>
       </div>
     `;
@@ -4302,7 +4309,7 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     rHeroEl.style.color = snapR.heroLoadPct >= 85 ? 'var(--crimson-600)' : (snapR.heroLoadPct >= 72 ? 'var(--amber-700)' : 'var(--emerald-700)');
     document.getElementById('kpiRightHeroSub').textContent = snapR.heroQuitMonth && state.month >= snapR.heroQuitMonth
       ? `Senior lead quit in Month ${snapR.heroQuitMonth}`
-      : (snapR.heroLoadPct < 70 ? "Off the hero's rope" : 'Carrying tribal load');
+      : (snapR.heroLoadPct < 70 ? 'Out of rescue mode' : 'Carrying tribal load');
 
     const rToolsStrip = document.getElementById('rightToolsStrip');
     rToolsStrip.className = `tools-substrip ${state.sim.orderStatus === 'wrong' || snapR.reclaimedHoursYr === 0 ? 'muted' : ''}`;
@@ -4389,7 +4396,7 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     const warnEl = document.getElementById('prWrongOrderWarn');
     if (wrong) {
       const lost = Math.max(0, sum.totalRightCost - sum.correctOrderBenchmarkCost);
-      warnEl.textContent = `Wrong Order Selected in What-If Lab: Deploying AI without written processes (SOPs) creates ${fmtCurrency(lost)} in preventable losses compared to The Correct Order. Re-enable Written Processes (SOPs) on Step 2 to view full savings.`;
+      warnEl.textContent = `Wrong Order Selected in What-If Controls: Deploying AI without written processes (SOPs) creates ${fmtCurrency(lost)} in preventable losses compared to The Correct Order. Re-enable Written Processes (SOPs) on Step 2 to view full savings.`;
       warnEl.classList.remove('hidden');
     } else {
       warnEl.classList.add('hidden');
@@ -4400,7 +4407,7 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     savRangeEl.textContent = wrong ? `${fmtCurrency(exactNet)} (Penalized)` : `${fmtCurrency(Math.max(0, p10))} - ${fmtCurrency(Math.max(0, p90))}`;
     document.getElementById('prSavingsMedian').textContent = wrong
       ? 'Enable written processes (SOPs) before AI to unlock payback'
-      : `Reconciled net savings: ${fmtFullCurrency(Math.max(0, exactNet))}${pb ? ` • ~${pb.months} mo payback (on ~${fmtCurrency(pb.budget)} rollout)` : ''}`;
+      : `Projected net savings: ${fmtFullCurrency(Math.max(0, exactNet))}${pb ? ` • ~${pb.months} mo payback (on ~${fmtCurrency(pb.budget)} rollout)` : ''}`;
 
     document.getElementById('prChurnDrop').textContent = `${sum.leftEndChurnPct}% to ${sum.rightEndChurnPct}%`;
     document.getElementById('prChurnSub').textContent = wrong
