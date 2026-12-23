@@ -77,6 +77,316 @@
       vertical-align: middle;
     }
 
+    /* Visual Polish: Icons, Meters, 12-Mo Track, Avatars & Scannable Cards */
+    .order-flow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--ink-500);
+    }
+    .order-pill-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--navy-900);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+    .order-pill-step.s1 { border-color: var(--emerald-200); background: var(--emerald-50); color: var(--emerald-700); }
+    .order-pill-step.s2 { border-color: #BFDBFE; background: #EFF6FF; color: #1D4ED8; }
+    .order-pill-step.s3 { border-color: var(--amber-500); background: var(--amber-50); color: var(--amber-700); }
+    .order-arrow { color: var(--ink-400); font-weight: 700; font-size: 12px; }
+
+    .ind-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .ind-icon-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #F1F5F9;
+      color: var(--navy-900);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .ind-card.selected .ind-icon-badge {
+      background: var(--navy-900);
+      color: #FFFFFF;
+    }
+    .ind-avg-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-400);
+      font-family: var(--font-mono);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+    }
+    .ind-card.selected .ind-avg-chip {
+      background: #FFFFFF;
+      color: var(--navy-900);
+      border-color: var(--border-strong);
+    }
+    .reg-code {
+      font-size: 10px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--ink-500);
+      margin-right: 5px;
+    }
+    .pill-btn.selected .reg-code {
+      background: rgba(255, 255, 255, 0.18);
+      color: #E2E8F0;
+    }
+    .region-anchor-chip {
+      margin-top: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-700);
+    }
+    .field-label-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Slim 12-Month Visual Progress Track */
+    .year-track {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+      padding: 6px 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .yt-node {
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--ink-400);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      transition: all 0.14s ease;
+    }
+    .yt-node:hover { background: rgba(15, 23, 42, 0.05); color: var(--navy-900); }
+    .yt-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .yt-node.passed .yt-bar { background: #94A3B8; }
+    .yt-node.milestone .yt-bar { background: var(--amber-500); }
+    .yt-node.milestone { color: var(--amber-700); }
+    .yt-node.milestone.m5 .yt-bar { background: #F87171; }
+    .yt-node.milestone.m5 { color: var(--crimson-700); }
+    .yt-node.active { background: var(--navy-900); color: #FFFFFF; }
+    .yt-node.active .yt-bar { background: #FFFFFF; }
+    .yt-tag {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Mini KPI & Software Progress Meters */
+    .kpi-meter {
+      height: 5px;
+      border-radius: 99px;
+      background: var(--border);
+      position: relative;
+      margin-top: 6px;
+      overflow: visible;
+    }
+    .kpi-meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease, background-color 0.2s ease;
+    }
+    .kpi-tick-90 {
+      position: absolute;
+      left: 90%;
+      top: -2px;
+      bottom: -2px;
+      width: 1.5px;
+      background: var(--crimson-600);
+      border-radius: 2px;
+    }
+    .tools-left-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .tools-meter {
+      width: 64px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(15, 23, 42, 0.10);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tools-meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--emerald-600);
+      transition: width 0.3s ease;
+    }
+    .tools-substrip.muted .tools-meter-fill { background: var(--ink-400); }
+
+    .event-row-inner {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .event-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .event-box.crimson .event-icon { background: var(--crimson-200); color: var(--crimson-700); }
+    .event-box.emerald .event-icon { background: var(--emerald-200); color: var(--emerald-700); }
+    .event-box.amber .event-icon { background: var(--amber-100); color: var(--amber-700); }
+
+    .worker-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .worker-avatar.crimson { background: var(--crimson-50); color: var(--crimson-700); border: 1.5px solid var(--crimson-200); }
+    .worker-avatar.emerald { background: var(--emerald-50); color: var(--emerald-700); border: 1.5px solid var(--emerald-200); }
+
+    .source-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .source-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-500);
+    }
+
+    /* Step 3 Scannable Cards */
+    .rd-partner-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-700);
+      margin-bottom: 8px;
+    }
+    .rd-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rd-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+    .comp-kv {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .comp-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 8px;
+      font-size: 12px;
+      align-items: baseline;
+    }
+    .comp-k {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-400);
+    }
+    .comp-fine-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--crimson-50);
+      border: 1px solid var(--crimson-200);
+      color: var(--crimson-700);
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+    .stacked-bar {
+      height: 10px;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      margin-bottom: 10px;
+      background: var(--border);
+    }
+    .sb-seg-1 { background: #047857; }
+    .sb-seg-2 { background: #059669; }
+    .sb-seg-3 { background: #34D399; }
+
     /* Sticky Topbar (Balanced 3-Column Flex - Zero Overlap) */
     .topbar {
       height: 60px;
@@ -100,8 +410,9 @@
     .brand-lockup {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
+      overflow: hidden;
     }
     .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; white-space: nowrap; }
     .brand-sub { color: #CBD5E1; font-size: 13px; white-space: nowrap; }
@@ -277,7 +588,7 @@
       gap: 5px;
       transition: all 0.15s ease;
     }
-    .ind-card:hover { border-color: var(--navy-800); background: var(--surface-subtle); }
+    .ind-card:hover { border-color: var(--navy-800); background: var(--surface-subtle); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
     .ind-card.selected {
       border: 2px solid var(--navy-900);
       background: #F1F5F9;
@@ -382,7 +693,7 @@
 
     /* Instant Shock Baseline Bar */
     .shock-bar {
-      background: var(--navy-900);
+      background: linear-gradient(135deg, #0D192B 0%, #172B47 100%);
       color: #FFFFFF;
       border-radius: var(--radius-md);
       padding: 18px 22px;
@@ -395,11 +706,21 @@
     .shock-metrics {
       display: flex;
       align-items: center;
-      gap: 26px;
+      gap: 22px;
       flex-wrap: wrap;
     }
-    .shock-item { display: flex; flex-direction: column; gap: 2px; }
+    .shock-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 22px;
+      border-right: 1px solid rgba(255,255,255,0.12);
+    }
+    .shock-item:last-child { padding-right: 0; border-right: none; }
     .shock-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: 11px;
       font-weight: 600;
       text-transform: uppercase;
@@ -761,14 +1082,14 @@
 
     /* Monthly Event Card */
     .event-box {
-      min-height: 86px;
-      padding: 12px 14px;
+      min-height: 66px;
+      padding: 10px 13px;
       border-radius: var(--radius-md);
       border-left: 3.5px solid var(--border-strong);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
     .event-box.crimson { background: var(--crimson-50); border-left-color: var(--crimson-600); }
     .event-box.emerald { background: var(--emerald-50); border-left-color: var(--emerald-600); }
@@ -1110,9 +1431,12 @@
     }
 
     /* Responsive */
-    @media (max-width: 1120px) {
+    @media (max-width: 1180px) {
       .brand-sub { display: none; }
       .ind-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 1020px) {
+      .brand-pill { display: none; }
     }
     @media (max-width: 960px) {
       .reg-hc-row, .dual-grid, .evidence-grid, .pr-readiness-grid, .pr-gov-grid, .pr-kpi-grid, .pr-banner, .pr-cta {
@@ -1145,6 +1469,7 @@
       .pr-kpi-grid, .pr-readiness-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 8px !important; }
       .pr-gov-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
       .pr-kpi, .pr-panel, .rd-body { padding: 8px 10px !important; font-size: 10.5px !important; }
+      .icon { width: 12px !important; height: 12px !important; }
       .kpi-val { font-size: 16px !important; }
       .pr-cta { padding-top: 8px !important; grid-template-columns: 1fr auto !important; }
       .break-avoid { break-inside: avoid; }
@@ -1163,7 +1488,7 @@
         </svg>
         <span class="brand-title">P&amp;A Alliance</span>
         <span class="brand-sub">/ Action Consultants</span>
-        <span class="brand-pill">Workforce Lifecycle Navigator</span>
+        <span class="brand-pill">Lifecycle Navigator</span>
       </div>
 
       <nav class="step-nav" aria-label="Simulator Steps">
@@ -1185,43 +1510,50 @@
   <main id="view-step-1" class="setup-wrap">
     <div class="setup-head">
       <h1>See What Turnover &amp; Rescue Culture Cost Your Team</h1>
-      <p>Configure any small or mid-sized business in 20 seconds to test P&amp;A's Correct Order: <strong>People and written processes (SOPs) first, then existing systems, then AI last.</strong></p>
+      <div class="order-flow">
+        <span>Model any SMB in 15 seconds:</span>
+        <span class="order-pill-step s1">1. People &amp; SOPs</span>
+        <span class="order-arrow">&rarr;</span>
+        <span class="order-pill-step s2">2. Existing Tools</span>
+        <span class="order-arrow">&rarr;</span>
+        <span class="order-pill-step s3">3. Bounded AI Last</span>
+      </div>
     </div>
 
     <div class="card setup-card">
       <div>
-        <div class="field-label">1. Select Industry</div>
+        <div class="field-label">1. Industry</div>
         <div id="industryGrid" class="ind-grid"></div>
       </div>
 
       <div class="reg-hc-row">
         <div>
-          <div class="field-label">2. Select Region (Swaps Local Labor &amp; Safety Laws)</div>
+          <div class="field-label"><span class="field-label-row"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>2. Region &amp; Labor Laws</span></div>
           <div id="regionPills" class="pill-row"></div>
-          <div id="regionHint" style="margin-top:9px; font-size:12.5px; color:var(--ink-500);"></div>
+          <div id="regionHint" class="region-anchor-chip"></div>
         </div>
         <div class="hc-box">
           <div class="hc-top">
-            <label for="hcSlider" class="field-label" style="margin:0;">3. Team Headcount</label>
-            <span id="hcDisplay" class="hc-val num">58 employees</span>
+            <label for="hcSlider" class="field-label" style="margin:0;"><span class="field-label-row"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>3. Team Size</span></label>
+            <span id="hcDisplay" class="hc-val num">58 staff</span>
           </div>
           <input id="hcSlider" type="range" min="15" max="250" step="1" value="58" aria-label="Team Headcount" style="width:100%;" oninput="onHeadcountChange(this.value)" />
           <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--ink-400); margin-top:5px;">
-            <span>15 staff</span><span>100 staff</span><span>250 staff</span>
+            <span>15</span><span>100</span><span>250 staff</span>
           </div>
         </div>
       </div>
 
       <div>
-        <label for="customBizInput" class="field-label" style="display:block;">Or Describe Any Specific Business in 1 Sentence (Auto-Tailoring)</label>
+        <label for="customBizInput" class="field-label" style="display:block;"><span class="field-label-row"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>Custom Scenario (Optional)</span></label>
         <input id="customBizInput" class="nl-input" type="text" aria-label="Describe your business in 1 sentence"
-          placeholder="Example: 35-person dental clinic in Austin, Texas using Dentrix and M365, dental assistants burn out in 6 months"
+          placeholder="e.g., 35-person dental clinic in Austin using Dentrix, assistants burn out in 6 months"
           oninput="onCustomInput(this.value)" />
         <div class="example-chips">
-          <span style="font-size:12px; color:var(--ink-400);">Quick presets:</span>
-          <button class="ex-chip" onclick="applyExample('We are a 35-person dental clinic in Austin, Texas using Dentrix and Microsoft 365, and our dental assistants burn out in 6 months')">35-person Austin dental clinic</button>
-          <button class="ex-chip" onclick="applyExample('75-person custom glass fabrication shop in Calgary using Bluebeam and QuickBooks with tribal knowledge in 2 veteran machinists')">75-person Calgary glass shop</button>
-          <button class="ex-chip" onclick="applyExample('45-person HVAC contractor in Ottawa using ServiceTitan and M365 where apprentices quit within 90 days')">45-person Ottawa HVAC firm</button>
+          <span style="font-size:12px; color:var(--ink-400);">Try preset:</span>
+          <button class="ex-chip" onclick="applyExample('We are a 35-person dental clinic in Austin, Texas using Dentrix and Microsoft 365, and our dental assistants burn out in 6 months')">35-staff Austin Dental</button>
+          <button class="ex-chip" onclick="applyExample('75-person custom glass fabrication shop in Calgary using Bluebeam and QuickBooks with tribal knowledge in 2 veteran machinists')">75-staff Calgary Glass</button>
+          <button class="ex-chip" onclick="applyExample('45-person HVAC contractor in Ottawa using ServiceTitan and M365 where apprentices quit within 90 days')">45-staff Ottawa HVAC</button>
         </div>
         <div id="parsedChips" class="parsed-row"></div>
       </div>
@@ -1230,15 +1562,15 @@
       <div class="shock-bar">
         <div class="shock-metrics">
           <div class="shock-item">
-            <span class="shock-lbl">Est. 12-Mo Hidden Exposure</span>
+            <span class="shock-lbl"><svg class="icon" style="color:#FCA5A5;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>12-Mo Hidden Exposure</span>
             <span id="shockExposure" class="shock-val red num">$484k</span>
           </div>
           <div class="shock-item">
-            <span id="shockSavLbl" class="shock-lbl">Recoverable in Correct Order</span>
+            <span id="shockSavLbl" class="shock-lbl"><svg class="icon" style="color:#6EE7B7;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Recoverable Savings</span>
             <span id="shockSavings" class="shock-val green num">$353k/yr</span>
           </div>
           <div class="shock-item">
-            <span class="shock-lbl">Est. Payback Window</span>
+            <span class="shock-lbl"><svg class="icon" style="color:#FDE68A;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Est. Payback</span>
             <span id="shockPayback" class="shock-val gold num">~2.7 mo</span>
           </div>
         </div>
@@ -1286,6 +1618,9 @@
         </div>
       </div>
 
+      <!-- Visual 12-Month Progress Track (Clickable M1-M12) -->
+      <div id="yearTrack" class="year-track" role="group" aria-label="12-Month Progress Track"></div>
+
       <!-- Plain-English Zoom Presenter Narration Strip -->
       <div class="narration-strip">
         <div id="narrationText" class="narration-text"></div>
@@ -1329,8 +1664,8 @@
       <div class="card timeline-card left">
         <div class="tl-head">
           <div>
-            <h2 class="tl-title">Timeline A: AI-First Trap (Wrong Order)</h2>
-            <p class="tl-sub">AI bolted onto messy habits while senior staff stay trapped in rescue culture</p>
+            <h2 class="tl-title" style="display:inline-flex; align-items:center; gap:6px;"><svg class="icon" style="color:var(--crimson-600);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Timeline A: AI-First Trap</h2>
+            <p class="tl-sub">AI on unwritten habits · Rescue culture</p>
           </div>
           <span id="leftStatusBadge" class="status-badge crimson">AI Bolted On</span>
         </div>
@@ -1339,22 +1674,28 @@
           <div class="kpi-box">
             <div class="kpi-lbl">Cumulative Cost</div>
             <div id="kpiLeftCost" class="kpi-val num" style="color:var(--crimson-600);">$0</div>
-            <div class="kpi-sub">Turnover, rework &amp; waste</div>
+            <div class="kpi-sub">Turnover &amp; rework</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-lbl">Annual Churn</div>
             <div id="kpiLeftChurn" class="kpi-val num">36%</div>
-            <div class="kpi-sub">Compounding exits</div>
+            <div class="kpi-meter"><div id="kpiLeftChurnBar" class="kpi-meter-fill" style="width:60%; background:var(--crimson-600);"></div></div>
+            <div class="kpi-sub">Annualized</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-lbl">Senior Lead Load</div>
             <div id="kpiLeftHero" class="kpi-val num">78%</div>
-            <div id="kpiLeftHeroSub" class="kpi-sub">Burnout risk above 90%</div>
+            <div class="kpi-meter"><div id="kpiLeftHeroBar" class="kpi-meter-fill" style="width:78%; background:var(--amber-600);"></div><span class="kpi-tick-90" title="90% Burnout Threshold"></span></div>
+            <div id="kpiLeftHeroSub" class="kpi-sub">Danger &gt;90%</div>
           </div>
         </div>
 
         <div class="tools-substrip muted">
-          <span id="leftToolsBar">Existing software stuck at ~5% use</span>
+          <span class="tools-left-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span class="tools-meter"><span id="leftToolsFill" class="tools-meter-fill" style="width:10%; display:block;"></span></span>
+            <span id="leftToolsBar">Software: 5% use</span>
+          </span>
           <span class="num">0 hrs reclaimed</span>
         </div>
 
@@ -1370,8 +1711,8 @@
       <div id="rightTimelineCard" class="card timeline-card right">
         <div class="tl-head">
           <div>
-            <h2 class="tl-title">Timeline B: The Correct Order</h2>
-            <p class="tl-sub">People &amp; written processes (SOPs) first, then existing tools, then bounded AI last</p>
+            <h2 class="tl-title" style="display:inline-flex; align-items:center; gap:6px;"><svg class="icon" style="color:var(--emerald-600);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Timeline B: The Correct Order</h2>
+            <p class="tl-sub">People &amp; SOPs &rarr; Existing Tools &rarr; Bounded AI</p>
           </div>
           <span id="rightStatusBadge" class="status-badge emerald">1. People First</span>
         </div>
@@ -1380,23 +1721,29 @@
           <div class="kpi-box">
             <div class="kpi-lbl">Cumulative Cost</div>
             <div id="kpiRightCost" class="kpi-val num" style="color:var(--emerald-600);">$0</div>
-            <div id="kpiRightCostSub" class="kpi-sub">Preventable bleed cut</div>
+            <div id="kpiRightCostSub" class="kpi-sub">Bleed cut</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-lbl">Annual Churn</div>
             <div id="kpiRightChurn" class="kpi-val num">12%</div>
-            <div class="kpi-sub">40% to 12% culture win</div>
+            <div class="kpi-meter"><div id="kpiRightChurnBar" class="kpi-meter-fill" style="width:20%; background:var(--emerald-600);"></div></div>
+            <div class="kpi-sub">Target ~12%</div>
           </div>
           <div class="kpi-box">
             <div class="kpi-lbl">Senior Lead Load</div>
             <div id="kpiRightHero" class="kpi-val num" style="color:var(--emerald-700);">58%</div>
-            <div id="kpiRightHeroSub" class="kpi-sub">Out of rescue mode</div>
+            <div class="kpi-meter"><div id="kpiRightHeroBar" class="kpi-meter-fill" style="width:58%; background:var(--emerald-600);"></div><span class="kpi-tick-90" title="90% Burnout Threshold"></span></div>
+            <div id="kpiRightHeroSub" class="kpi-sub">Healthy load</div>
           </div>
         </div>
 
         <div id="rightToolsStrip" class="tools-substrip">
-          <span id="rightToolsBar">Existing software unlocked: 5% to 40%</span>
-          <span id="rightHoursBar" class="num">0 hrs/yr reclaimed (0 layoffs)</span>
+          <span class="tools-left-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span class="tools-meter"><span id="rightToolsFill" class="tools-meter-fill" style="width:80%; display:block;"></span></span>
+            <span id="rightToolsBar">Software: 40% use</span>
+          </span>
+          <span id="rightHoursBar" class="num">0 hrs/yr (0 layoffs)</span>
         </div>
 
         <div class="svg-ring-wrap">
@@ -1413,18 +1760,18 @@
       <span class="dl-item"><span class="dl-dot" style="background:var(--emerald-600);"></span>Thriving</span>
       <span class="dl-item"><span class="dl-dot" style="background:var(--amber-600);"></span>Strained</span>
       <span class="dl-item"><span class="dl-dot" style="background:var(--crimson-600);"></span>At Risk / Exited</span>
-      <span class="dl-item"><span class="dl-hero"><span></span></span>Senior Lead (Key Veteran)</span>
-      <span style="color:var(--ink-400);">• Click any worker dot to read their story below</span>
+      <span class="dl-item"><span class="dl-hero"><span></span></span>Senior Lead</span>
+      <span style="color:var(--ink-400);">• Click any dot to inspect</span>
     </div>
 
     <!-- Bottom 2-Column Executive Evidence Row -->
     <div class="evidence-grid">
-      <!-- Left: Cost Gap + Conservative Toggle + Reconciled Benefit Stack -->
+      <!-- Left: Cost Gap + Conservative Toggle + Benefit Stack -->
       <div class="card ev-card">
         <div class="chart-head">
           <div>
-            <div class="chart-title">12-Month Cost Gap (100 Simulated Scenarios)</div>
-            <div style="font-size:12px; color:var(--ink-500);">Click any month column on the chart to jump directly to that month.</div>
+            <div class="chart-title" style="display:inline-flex; align-items:center; gap:7px;">12-Month Cost Gap <span class="ind-avg-chip">100 trials</span></div>
+            <div style="font-size:11.5px; color:var(--ink-400);">Click any month column to jump.</div>
           </div>
           <div class="risk-toggle" role="group" aria-label="Planning Assumption">
             <button id="risk-std" class="risk-btn active" aria-pressed="true" onclick="setRiskMode('standard')">Standard</button>
@@ -1462,8 +1809,8 @@
       <div class="card ev-card">
         <div class="insp-tabs" role="tablist" aria-label="Detail Inspector">
           <button id="insp-tab-worker" role="tab" aria-selected="true" class="insp-tab active" onclick="setInspectorTab('worker')">Worker Story</button>
-          <button id="insp-tab-trace" role="tab" aria-selected="false" class="insp-tab" onclick="setInspectorTab('trace')">Why AI Failed (4 Steps)</button>
-          <button id="insp-tab-rules" role="tab" aria-selected="false" class="insp-tab" onclick="setInspectorTab('rules')">Assumptions &amp; Rules</button>
+          <button id="insp-tab-trace" role="tab" aria-selected="false" class="insp-tab" onclick="setInspectorTab('trace')">AI Failure Trace</button>
+          <button id="insp-tab-rules" role="tab" aria-selected="false" class="insp-tab" onclick="setInspectorTab('rules')">Rules &amp; Proof</button>
         </div>
         <div id="inspectorBody" class="insp-body"></div>
       </div>
@@ -1540,15 +1887,15 @@
         <!-- Regional Compliance + Zero-Layoff Reinvestment -->
         <div class="pr-gov-grid break-avoid">
           <div class="pr-panel">
-            <div style="font-weight:700; color:var(--navy-900); margin-bottom:6px;">Regional Compliance Watch-Outs</div>
+            <div style="font-weight:700; color:var(--navy-900); margin-bottom:6px; display:inline-flex; align-items:center; gap:6px;"><svg class="icon" style="color:var(--crimson-600);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Regional Compliance Watch-Out</div>
             <div id="prComplianceBlock"></div>
           </div>
           <div class="pr-panel">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:9px;">
-              <span style="font-weight:700; color:var(--navy-900);">Zero-Layoff Capacity Reinvestment</span>
+              <span style="font-weight:700; color:var(--navy-900); display:inline-flex; align-items:center; gap:6px;"><svg class="icon" style="color:var(--emerald-600);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Zero-Layoff Reinvestment</span>
               <span class="status-badge emerald">0 Layoffs</span>
             </div>
-            <div id="prReinvestBlock" style="display:flex; flex-direction:column; gap:9px;"></div>
+            <div id="prReinvestBlock" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         </div>
 
@@ -2185,35 +2532,35 @@ function buildCompanyContext(industryKey, regionKey, customOverrides) {
   const readinessMap = {
     red: {
       tier: "RED",
-      phase: "People First",
+      phase: "1. People First",
       partner: "P&A Alliance / Action Consultants",
-      headline: "Stabilize hiring fit, role clarity, and leadership habits before touching automation.",
+      headline: "Stabilize hiring fit and veteran load first.",
       items: [
-        "Add a pre-technical cultural and values screen for " + newHireRole + " hiring (modeled on Action Consultants' 40% to 12% churn reduction).",
-        "Break hero dependency by documenting tribal knowledge held by " + hero.name + " (" + heroRole + ") into shared role scorecards.",
-        "Run 30-60-90 check-ins and supervisor coaching so new hires get clear feedback instead of hallway guesswork."
+        "Culture Screen: Pre-tech fit filter for " + newHireRole + " hires (40% to 12% churn).",
+        "Capture Tribal Knowledge: Move " + hero.name + "'s know-how into shared role scorecards.",
+        "30-60-90 Check-ins: Structured coaching replaces hallway guesswork."
       ]
     },
     amber: {
       tier: "AMBER",
-      phase: "Systems & Existing Tools First",
-      partner: "P&A Alliance SOP & Systems Rollout",
-      headline: "Write plain-language SOPs and unlock existing software from 5% to 40% utilization.",
+      phase: "2. SOPs & Existing Tools",
+      partner: "P&A SOP & Systems Rollout",
+      headline: "Document SOPs and unlock paid software (5% to 40%).",
       items: [
-        "Build simple, step-by-step onboarding and training checklists for " + industry.workflowContext + ".",
-        "Embed " + complianceShock.shortStatute + " verification gates directly inside " + tool0 + ", " + tool1 + ", and " + tool2 + " with zero new software licenses.",
-        "Track 90-day competency sign-offs and clean separation documentation to eliminate " + complianceShock.regulator + " audit surprises."
+        "Plain-Language SOPs: Step-by-step checklists for " + industry.workflowContext + ".",
+        "Unlock Paid Tools: Add " + complianceShock.shortStatute + " checks inside " + tool0 + " & " + tool1 + ".",
+        "Audit-Ready Logs: Track 90-day sign-offs & clean exits for " + complianceShock.regulator + "."
       ]
     },
     green: {
       tier: "GREEN",
-      phase: "Agent-Ready After Stabilization",
+      phase: "3. Bounded AI Last",
       partner: "Ionic Innovate / Process Genesis",
-      headline: "Deploy scoped AI agents only on verified, human-owned workflows with zero layoffs.",
+      headline: "Automate only verified, human-owned steps.",
       items: [
-        "Map stabilized workflows in Process Genesis to verify clean inputs across " + tool0 + ", " + tool1 + ", and " + tool2 + ".",
-        "Introduce targeted automation for " + industry.agentTargetWorkflow + ".",
-        "Reinvest reclaimed admin hours into coaching " + newHireRole + " staff, strengthening client retention, and scaling revenue."
+        "Process Mapping: Verify clean " + tool0 + " & " + tool1 + " inputs in Process Genesis.",
+        "Scoped AI Agents: Automate " + industry.agentTargetWorkflow + ".",
+        "Zero-Layoff Reinvest: Shift saved hours to coaching, quality & growth."
       ]
     }
   };
@@ -3500,12 +3847,27 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     { id: 6, cx: 112, cy: 127, critical: false, anchor: 'end',    lx: 72,  ly1: 122, ly2: 135, t1: '6. Transition', t2: 'or Departure' }
   ];
 
+  const ICONS = {
+    energy: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    manufacturing: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+    healthcare: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+    trades: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+    professional: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
+    shield: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    alert: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    check: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    users: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>',
+    layers: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    sparkles: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>',
+    play: '<svg class="icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>'
+  };
+
   const INDUSTRY_CLUES = {
-    energy: 'Field crews, OHS, dispatch',
-    manufacturing: 'Shop floor, ERP, QA',
-    healthcare: 'Front desk, HIPAA, EHR',
-    trades: 'Apprentices, sites, safety',
-    professional: 'Client delivery, peak seasons'
+    energy: 'Field · OHS · Dispatch',
+    manufacturing: 'Shop Floor · ERP · QA',
+    healthcare: 'Intake · HIPAA · EHR',
+    trades: 'Crews · Sites · Safety',
+    professional: 'Advisory · Billing · Audit'
   };
 
   const CANONICAL_CORRECT_IV = {
@@ -3730,9 +4092,12 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
       const sel = key === state.industryKey ? 'selected' : '';
       return `
         <button class="ind-card ${sel}" aria-pressed="${key === state.industryKey}" onclick="selectIndustry('${key}')">
+          <div class="ind-card-top">
+            <span class="ind-icon-badge">${ICONS[key] || ICONS.layers}</span>
+            <span class="ind-avg-chip">${ind.defaultHeadcount} avg</span>
+          </div>
           <div class="ind-name">${escapeHtml(ind.shortName)}</div>
           <div class="ind-clue">${escapeHtml(INDUSTRY_CLUES[key] || '')}</div>
-          <div class="ind-meta">${ind.defaultHeadcount} staff avg</div>
         </button>`;
     }).join('');
 
@@ -3740,13 +4105,14 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     regPills.innerHTML = Object.keys(REGIONS).map((key) => {
       const reg = REGIONS[key];
       const sel = key === state.regionKey ? 'selected' : '';
-      return `<button class="pill-btn ${sel}" aria-pressed="${key === state.regionKey}" onclick="selectRegion('${key}')">${escapeHtml(reg.name)}</button>`;
+      const code = reg.country === 'Canada' ? 'CA' : 'US';
+      return `<button class="pill-btn ${sel}" aria-pressed="${key === state.regionKey}" onclick="selectRegion('${key}')"><span class="reg-code">${code}</span>${escapeHtml(reg.shortName)}</button>`;
     }).join('');
 
-    const activeReg = REGIONS[state.regionKey];
-    document.getElementById('regionHint').textContent = `Active local compliance anchor: ${activeReg.statutoryAnchors[0]}.`;
+    const cs = state.ctx.complianceShock;
+    document.getElementById('regionHint').innerHTML = `${ICONS.shield}<span><strong>${escapeHtml(cs.shortStatute)}</strong> &middot; ${escapeHtml(cs.regulator)}</span>`;
     document.getElementById('hcSlider').value = state.headcount;
-    document.getElementById('hcDisplay').textContent = `${state.headcount} employees`;
+    document.getElementById('hcDisplay').textContent = `${state.headcount} staff`;
 
     // Instant Shock Bar always previews the canonical Correct Order so it stays accurate even after What-If tests
     const previewSim = runSplitSimulation(buildSimCfgFromCtx(state.ctx), CANONICAL_CORRECT_IV);
@@ -3756,9 +4122,7 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     const pb = estCashflowPayback(previewSim, rf, state.ctx.headcount);
 
     document.getElementById('shockExposure').textContent = fmtCurrency(exp);
-    document.getElementById('shockSavLbl').textContent = state.riskMode === 'conservative'
-      ? 'Recoverable (Conservative -25%)'
-      : 'Recoverable in Correct Order';
+    document.getElementById('shockSavLbl').innerHTML = `<svg class="icon" style="color:#6EE7B7;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>${state.riskMode === 'conservative' ? 'Recoverable (-25% View)' : 'Recoverable Savings'}`;
     document.getElementById('shockSavings').textContent = `${fmtCurrency(sav)}/yr`;
     document.getElementById('shockPayback').textContent = pb ? `~${pb.months} mo` : 'N/A';
   }
@@ -3931,10 +4295,10 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     const exactNet = dTurnover + dCompHero + dRamp + dSoftware - dUpkeep;
 
     const rows = [
-      { label: '1. Turnover & Hiring Reduction (Stage 1 Cultural Screen)', val: dTurnover, desc: 'Prevents misfit hires & early churn (40% to 12% client proof point)' },
-      { label: '2. Senior Lead Retention & Regional Compliance', val: dCompHero, desc: `Avoids Month 5 rescue burnout & ${state.ctx.complianceShock.shortStatute} shock` },
-      { label: '3. Faster Ramp-Up & Zero AI Rework (Written SOPs)', val: dRamp, desc: 'Cuts onboarding drag & removes premature-AI cleanup work' },
-      { label: '4. Existing Software Unlocked (5% to 40%) + Bounded AI', val: dSoftware, desc: `Unlocks ${state.ctx.tools[0]} & ${state.ctx.tools[1]} before safe AI` }
+      { label: '1. Turnover & Hiring Cut', val: dTurnover, desc: 'Stage 1 culture screen (40% to 12% proof point)' },
+      { label: '2. Senior Lead & Compliance', val: dCompHero, desc: `Prevents M5 exit & ${state.ctx.complianceShock.shortStatute}` },
+      { label: '3. Faster Ramp & Zero AI Rework', val: dRamp, desc: 'Written SOPs cut onboarding drag' },
+      { label: '4. Existing Tools (5% to 40%) + Safe AI', val: dSoftware, desc: `Unlocks ${state.ctx.tools[0]} & ${state.ctx.tools[1]}` }
     ];
     const maxAbs = Math.max(1, ...rows.map(r => Math.abs(r.val)));
 
@@ -4080,13 +4444,13 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
       bar.classList.remove('danger');
       const lbl = state.riskMode === 'conservative' ? 'Conservative 12-Mo Savings' : 'Projected 12-Mo Savings';
       big.textContent = `${lbl}: ${fmtCurrency(Math.max(0, exactNet))}`;
-      rangeLbl.textContent = `Likely 12-Month Savings Range (Low to High): ${fmtCurrency(Math.max(0, p10))} to ${fmtCurrency(Math.max(0, p90))}`;
-      chip.textContent = pb ? `Est. Payback: ~${pb.months} mo (on ~${fmtCurrency(pb.budget)} rollout)` : 'No Payback';
+      rangeLbl.textContent = `Likely range: ${fmtCurrency(Math.max(0, p10))} to ${fmtCurrency(Math.max(0, p90))}`;
+      chip.textContent = pb ? `Payback ~${pb.months} mo (~${fmtCurrency(pb.budget)} rollout)` : 'No Payback';
     }
 
     document.getElementById('riskNoteLbl').textContent = state.riskMode === 'conservative'
-      ? 'Conservative view: reduces projected savings by 25% for cautious planning'
-      : 'Public benchmark baseline (StatsCan / US BLS / SHRM)';
+      ? 'Conservative (-25% savings buffer)'
+      : 'StatsCan · US BLS · SHRM baseline';
 
     document.getElementById('benefitStackBody').innerHTML = buildBenefitStackHtml();
   }
@@ -4124,21 +4488,22 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
 
       const cardCls = (w.health === 'departed' || w.health === 'risk' || (side === 'left' && w.health !== 'healthy')) ? 'crimson' : 'emerald';
       const syncedCauseStory = String(w.causeStory || '').split(w.name).join(realWorker.name);
+      const initials = realWorker.name.split(' ').map(p => p[0] || '').join('').slice(0, 2).toUpperCase();
 
       body.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div>
-            <div style="font-size:14.5px; font-weight:700; color:var(--navy-900);">${escapeHtml(realWorker.name)} • ${escapeHtml(w.role)}</div>
-            <div style="font-size:12px; color:var(--ink-500);">${side === 'left' ? 'Timeline A (AI-First Trap)' : 'Timeline B (Correct Order)'} • ${escapeHtml(stageTxt)} • Tenure: ${w.tenureMonths} mo</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="worker-avatar ${cardCls}">${escapeHtml(initials)}</span>
+            <div>
+              <div style="font-size:14px; font-weight:700; color:var(--navy-900);">${escapeHtml(realWorker.name)} &middot; ${escapeHtml(w.role)}</div>
+              <div style="font-size:11.5px; color:var(--ink-500);">${side === 'left' ? 'Timeline A' : 'Timeline B'} &middot; ${escapeHtml(stageTxt)} &middot; ${w.tenureMonths} mo</div>
+            </div>
           </div>
-          <span class="status-badge ${cardCls}">${w.isHero ? 'Senior Lead • ' : ''}${escapeHtml(w.health)}</span>
+          <span class="status-badge ${cardCls}">${w.isHero ? 'Lead · ' : ''}${escapeHtml(w.health)}</span>
         </div>
         <div class="quote-card ${cardCls}">"${escapeHtml(quote)}"</div>
-        <div style="font-size:12.5px; color:var(--ink-700);">
-          <strong>What Happened in Month ${state.month}:</strong> ${escapeHtml(syncedCauseStory)}
-        </div>
-        <div style="font-size:11.5px; color:var(--ink-400); margin-top:auto;">
-          Click any worker dot on either circular lifecycle above to inspect their story in real time.
+        <div style="font-size:12px; color:var(--ink-700); background:var(--surface-subtle); border:1px solid var(--border); border-radius:var(--radius-sm); padding:8px 10px;">
+          <strong>Month ${state.month}:</strong> ${escapeHtml(syncedCauseStory)}
         </div>
       `;
     } else if (state.inspectorTab === 'trace') {
@@ -4146,15 +4511,15 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
         <div class="trace-item">
           <div class="trace-num">${st.step}</div>
           <div>
-            <div class="trace-phase">${escapeHtml(st.phase)} • ${escapeHtml(st.systemSource)}</div>
-            <div style="font-size:13px; font-weight:700; color:var(--ink-900);">${escapeHtml(st.title)}</div>
+            <div class="trace-phase">${escapeHtml(st.phase)} &middot; ${escapeHtml(st.systemSource)}</div>
+            <div style="font-size:12.5px; font-weight:700; color:var(--ink-900);">${escapeHtml(st.title)}</div>
             <div class="trace-txt">${escapeHtml(st.detail)}</div>
           </div>
         </div>
       `).join('');
       body.innerHTML = `
-        <div style="font-size:12.5px; color:var(--ink-500);">
-          Why bolting AI onto unwritten habits breaks in Month 3 for <strong>${escapeHtml(state.ctx.companyName)}</strong> (${escapeHtml(state.ctx.regionName)}):
+        <div style="font-size:12px; font-weight:600; color:var(--ink-500);">
+          Month 3 Cascade &middot; <strong style="color:var(--navy-900);">${escapeHtml(state.ctx.companyName)}</strong> (${escapeHtml(state.ctx.regionShortName)})
         </div>
         <div class="trace-list">${stepsHtml}</div>
       `;
@@ -4170,53 +4535,76 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
       }).join('');
 
       body.innerHTML = `
-        <div style="font-size:12.5px; color:var(--ink-700);">
-          <strong>Active Regional Rule:</strong> ${escapeHtml(state.ctx.complianceShock.statute)}<br/>
-          <span style="color:var(--crimson-700); font-weight:600;">Exposure:</span> ${escapeHtml(state.ctx.complianceShock.fineExposure)}
+        <div style="background:var(--crimson-50); border:1px solid var(--crimson-200); border-radius:var(--radius-sm); padding:9px 11px; font-size:12px; color:var(--ink-700);">
+          <div style="display:flex; align-items:center; gap:6px; font-weight:700; color:var(--crimson-700); margin-bottom:3px;">${ICONS.shield}<span>${escapeHtml(state.ctx.complianceShock.shortStatute)}</span></div>
+          <div><strong>Exposure:</strong> ${escapeHtml(state.ctx.complianceShock.fineExposure)}</div>
         </div>
         <div>
-          <div style="font-size:12px; font-weight:700; color:var(--navy-900);">Why Order Beats Spend (Compared Against Doing Nothing)</div>
-          <div style="font-size:11px; color:var(--ink-500); margin-bottom:6px;">Note: Timeline A adds premature-AI rework on top of doing nothing.</div>
+          <div style="font-size:12px; font-weight:700; color:var(--navy-900); margin-bottom:5px;">Why Sequence Beats Spend (vs. Doing Nothing)</div>
           <div style="display:flex; flex-direction:column; gap:5px;">${ranks}</div>
         </div>
-        <div style="font-size:11.5px; color:var(--ink-500); border-top:1px solid var(--border); padding-top:9px;">
-          <strong>Public Sources:</strong> ${escapeHtml(state.ctx.sources.join(' | '))}
+        <div style="border-top:1px solid var(--border); padding-top:8px;">
+          <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--ink-400);">Public Sources</div>
+          <div class="source-pills">
+            <span class="source-pill">StatsCan / US BLS</span>
+            <span class="source-pill">SHRM 2024/25</span>
+            <span class="source-pill">${escapeHtml(state.ctx.complianceShock.regulator)}</span>
+            <span class="source-pill">P&amp;A 40% to 12% Benchmark</span>
+          </div>
         </div>
       `;
     }
   }
 
-  // ---- Plain-English Zoom Narration Helper ----
+  // ---- Plain-English Zoom Narration Helper (1 Headline + 1 Crisp Sentence) ----
   function getNarrationHtml(snapL, snapR) {
     const heroName = state.ctx.hero.name;
-    const role = state.ctx.heroRole;
     const rf = riskFactor();
-    const iv = state.interventions;
     const exactSav = Math.max(0, Math.round((state.sim.summary.totalLeftCost - state.sim.summary.totalRightCost) * rf));
     const adjRightCum = adjustedRightCost(snapL.cumulativeCost, snapR.cumulativeCost, rf);
 
     if (state.sim.orderStatus === 'wrong') {
-      return `<strong>Wrong Order Triggered:</strong> Turning AI on before written processes (SOPs) traps <strong>${escapeHtml(heroName)}</strong> back in rescue mode (${snapR.heroLoadPct}% load) and causes preventable rework.`;
+      return `<span style="color:var(--crimson-600); margin-right:5px;">${ICONS.alert}</span><strong>Wrong Order:</strong> AI without SOPs traps <strong>${escapeHtml(heroName)}</strong> at ${snapR.heroLoadPct}% load with rework.`;
     }
     if (state.month === 1 && !state.playing) {
-      return `<strong>Month 1 Starting Line:</strong> Both timelines begin with the exact same company. Click <strong>Beat 1</strong> or press <strong>Play 12 Months</strong> to watch why sequence beats spend.`;
+      return `<span style="color:var(--navy-900); margin-right:5px;">${ICONS.play}</span><strong>Month 1 Start:</strong> Same company, two paths. Hit <strong>Play</strong> or <strong>Beat 1</strong> to see sequence beat spend.`;
     }
     if (state.month === 3) {
-      return `<strong>Beat 1 (Month 3 AI Trap):</strong> On Timeline A, premature AI automates messy habits and dumps 3x cleanup onto <strong>${escapeHtml(heroName)} (${escapeHtml(role)})</strong>. On Timeline B, written SOPs stabilize onboarding first.`;
+      return `<span style="color:var(--amber-600); margin-right:5px;">${ICONS.alert}</span><strong>Beat 1 (M3 AI Trap):</strong> AI dumps 3x rework onto <strong>${escapeHtml(heroName)}</strong> (A), while SOPs stabilize onboarding (B).`;
     }
     if (state.month === 5) {
-      return `<strong>Beat 2 (Month 5 Rescue Burnout):</strong> Missing SOPs trap <strong>${escapeHtml(heroName)}</strong> in rescue culture past 90% load until they quit with tribal knowledge. Timeline B keeps them at a healthy <strong>${snapR.heroLoadPct}% load</strong>.`;
+      return `<span style="color:var(--crimson-600); margin-right:5px;">${ICONS.alert}</span><strong>Beat 2 (M5 Burnout):</strong> <strong>${escapeHtml(heroName)}</strong> crosses 90% and quits on A, but stays healthy at <strong>${snapR.heroLoadPct}%</strong> on B.`;
     }
     if (state.month === 8) {
       return snapR.complianceRisk === 'low'
-        ? `<strong>Month 8 Regional Audit (${escapeHtml(state.ctx.regionShortName)}):</strong> ${escapeHtml(state.ctx.complianceShock.shortStatute)} hits Timeline A with penalties while Timeline B passes cleanly.`
-        : `<strong>Month 8 Regional Audit (${escapeHtml(state.ctx.regionShortName)}):</strong> Because written SOPs are incomplete, both timelines still carry ${escapeHtml(state.ctx.complianceShock.shortStatute)} risk.`;
+        ? `<span style="color:var(--emerald-600); margin-right:5px;">${ICONS.shield}</span><strong>M8 Audit (${escapeHtml(state.ctx.regionShortName)}):</strong> ${escapeHtml(state.ctx.complianceShock.shortStatute)} penalizes A, while B passes cleanly ($0 fine).`
+        : `<span style="color:var(--amber-600); margin-right:5px;">${ICONS.shield}</span><strong>M8 Audit (${escapeHtml(state.ctx.regionShortName)}):</strong> Missing SOPs leave both paths exposed to ${escapeHtml(state.ctx.complianceShock.shortStatute)}.`;
     }
     if (state.month === 12) {
-      const levers = [iv.culturalScreen && 'cultural hiring', iv.criticalZoneSOPs && 'written SOPs', iv.existingToolsUnlock && `existing tools (${snapR.toolUtilPct}%)`, iv.boundedAI && 'bounded AI last'].filter(Boolean).join(', ');
-      return `<strong>Beat 3 (Month 12 Result):</strong> Running ${levers || 'baseline operations'} recovers <strong>${fmtCurrency(exactSav)}</strong> and <strong>${snapR.reclaimedHoursYr.toLocaleString()} hrs/yr</strong> with zero layoffs. Click <strong>Plain Read</strong> to export the 1-page summary.`;
+      return `<span style="color:var(--emerald-600); margin-right:5px;">${ICONS.check}</span><strong>Beat 3 (M12 Result):</strong> Recovers <strong>${fmtCurrency(exactSav)}</strong> and <strong>${snapR.reclaimedHoursYr.toLocaleString()} hrs/yr</strong> (0 layoffs). Open <strong>Plain Read</strong>.`;
     }
-    return `<strong>Month ${state.month} Comparison:</strong> Timeline A cost is <strong>${fmtCurrency(snapL.cumulativeCost)}</strong> (${snapL.monthlyChurnPct}% churn) vs. Timeline B at <strong>${fmtCurrency(adjRightCum)}</strong> (${snapR.monthlyChurnPct}% churn).`;
+    return `<strong>Month ${state.month}:</strong> Timeline A at <strong>${fmtCurrency(snapL.cumulativeCost)}</strong> (${snapL.monthlyChurnPct}% churn) vs. B at <strong>${fmtCurrency(adjRightCum)}</strong> (${snapR.monthlyChurnPct}% churn).`;
+  }
+
+  function renderYearTrack() {
+    const el = document.getElementById('yearTrack');
+    if (!el) return;
+    const labels = { 3: 'AI Trap', 5: 'Burnout', 8: 'Audit', 12: 'Result' };
+    let html = '';
+    for (let m = 1; m <= 12; m++) {
+      const cls = ['yt-node'];
+      if (m === state.month) cls.push('active');
+      else if (m < state.month) cls.push('passed');
+      if (m === 3) cls.push('milestone', 'm3');
+      if (m === 5) cls.push('milestone', 'm5');
+      html += `
+        <button class="${cls.join(' ')}" onclick="setMonth(${m})" title="Jump to Month ${m}${labels[m] ? ' (' + labels[m] + ')' : ''}">
+          <span class="yt-bar"></span>
+          <span>M${m}</span>
+          ${labels[m] ? `<span class="yt-tag">${labels[m]}</span>` : ''}
+        </button>`;
+    }
+    el.innerHTML = html;
   }
 
   function syncPlayButton() {
@@ -4242,8 +4630,9 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     const iv = state.interventions;
 
     document.getElementById('arenaCoTag').textContent =
-      `${state.ctx.headcount} staff • ${state.ctx.industryShortName} • ${state.ctx.regionShortName} • M${state.month}/12`;
+      `${state.ctx.headcount} staff · ${state.ctx.industryShortName} · ${state.ctx.regionShortName} · M${state.month}/12`;
     document.getElementById('narrationText').innerHTML = getNarrationHtml(snapL, snapR);
+    renderYearTrack();
     document.getElementById('monthSlider').value = state.month;
 
     syncPlayButton();
@@ -4284,37 +4673,58 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
       ? 'Correct Order Active'
       : (state.sim.orderStatus === 'wrong' ? 'Wrong Order: AI Before SOPs' : 'Partial Sequence');
 
-    // Left KPIs
+    // Left KPIs + Visual Meters
     document.getElementById('kpiLeftCost').textContent = fmtCurrency(snapL.cumulativeCost);
     document.getElementById('kpiLeftChurn').textContent = `${snapL.monthlyChurnPct}%`;
+    const lChurnBar = document.getElementById('kpiLeftChurnBar');
+    if (lChurnBar) lChurnBar.style.width = `${Math.min(100, Math.round((snapL.monthlyChurnPct / 60) * 100))}%`;
     document.getElementById('kpiLeftHero').textContent = `${snapL.heroLoadPct}%`;
+    const lHeroBar = document.getElementById('kpiLeftHeroBar');
+    if (lHeroBar) {
+      lHeroBar.style.width = `${Math.min(100, snapL.heroLoadPct)}%`;
+      lHeroBar.style.background = snapL.heroLoadPct >= 85 ? 'var(--crimson-600)' : (snapL.heroLoadPct >= 72 ? 'var(--amber-600)' : 'var(--emerald-600)');
+    }
     document.getElementById('kpiLeftHeroSub').textContent = snapL.heroQuitMonth && state.month >= snapL.heroQuitMonth
-      ? `Senior lead quit in Month ${snapL.heroQuitMonth}`
-      : 'Burnout risk above 90%';
+      ? `Quit in M${snapL.heroQuitMonth}`
+      : 'Danger >90%';
     document.getElementById('leftStatusBadge').textContent = state.month < 3 ? 'AI Bolted On' : (state.month < 5 ? 'AI Rework Spike' : (state.month < 8 ? 'Rescue Burnout' : 'Compliance Shock'));
-    document.getElementById('leftToolsBar').textContent = `Existing software (${state.ctx.tools[0]}) stuck at ${snapL.toolUtilPct}% use`;
+    document.getElementById('leftToolsBar').textContent = `${state.ctx.tools[0]}: ${snapL.toolUtilPct}% use`;
+    const lToolsFill = document.getElementById('leftToolsFill');
+    if (lToolsFill) lToolsFill.style.width = `${Math.min(100, Math.round((snapL.toolUtilPct / 50) * 100))}%`;
 
-    // Right KPIs (Apples-to-Apples Senior Lead Load + Conservative Sync!)
+    // Right KPIs + Visual Meters
     const rightCard = document.getElementById('rightTimelineCard');
     rightCard.classList.toggle('wrong-order', state.sim.orderStatus === 'wrong');
     const adjRightCost = adjustedRightCost(snapL.cumulativeCost, snapR.cumulativeCost, rf);
     const rCostEl = document.getElementById('kpiRightCost');
     rCostEl.textContent = fmtCurrency(adjRightCost);
     rCostEl.style.color = state.sim.orderStatus === 'wrong' ? 'var(--crimson-600)' : 'var(--emerald-600)';
-    document.getElementById('kpiRightCostSub').textContent = state.riskMode === 'conservative' ? 'Conservative (-25% savings)' : 'Preventable bleed cut';
+    document.getElementById('kpiRightCostSub').textContent = state.riskMode === 'conservative' ? '-25% conservative' : 'Bleed cut';
     document.getElementById('kpiRightChurn').textContent = `${snapR.monthlyChurnPct}%`;
+    const rChurnBar = document.getElementById('kpiRightChurnBar');
+    if (rChurnBar) {
+      rChurnBar.style.width = `${Math.min(100, Math.round((snapR.monthlyChurnPct / 60) * 100))}%`;
+      rChurnBar.style.background = snapR.monthlyChurnPct > 24 ? 'var(--amber-600)' : 'var(--emerald-600)';
+    }
 
     const rHeroEl = document.getElementById('kpiRightHero');
     rHeroEl.textContent = `${snapR.heroLoadPct}%`;
     rHeroEl.style.color = snapR.heroLoadPct >= 85 ? 'var(--crimson-600)' : (snapR.heroLoadPct >= 72 ? 'var(--amber-700)' : 'var(--emerald-700)');
+    const rHeroBar = document.getElementById('kpiRightHeroBar');
+    if (rHeroBar) {
+      rHeroBar.style.width = `${Math.min(100, snapR.heroLoadPct)}%`;
+      rHeroBar.style.background = snapR.heroLoadPct >= 85 ? 'var(--crimson-600)' : (snapR.heroLoadPct >= 72 ? 'var(--amber-600)' : 'var(--emerald-600)');
+    }
     document.getElementById('kpiRightHeroSub').textContent = snapR.heroQuitMonth && state.month >= snapR.heroQuitMonth
-      ? `Senior lead quit in Month ${snapR.heroQuitMonth}`
-      : (snapR.heroLoadPct < 70 ? 'Out of rescue mode' : 'Carrying tribal load');
+      ? `Quit in M${snapR.heroQuitMonth}`
+      : (snapR.heroLoadPct < 70 ? 'Healthy load' : 'Tribal strain');
 
     const rToolsStrip = document.getElementById('rightToolsStrip');
     rToolsStrip.className = `tools-substrip ${state.sim.orderStatus === 'wrong' || snapR.reclaimedHoursYr === 0 ? 'muted' : ''}`;
-    document.getElementById('rightToolsBar').textContent = `Existing software (${state.ctx.tools[0]}): ${snapR.toolUtilPct}% use`;
-    document.getElementById('rightHoursBar').textContent = `${snapR.reclaimedHoursYr.toLocaleString()} hrs/yr reclaimed (0 layoffs)`;
+    document.getElementById('rightToolsBar').textContent = `${state.ctx.tools[0]}: ${snapR.toolUtilPct}% use`;
+    const rToolsFill = document.getElementById('rightToolsFill');
+    if (rToolsFill) rToolsFill.style.width = `${Math.min(100, Math.round((snapR.toolUtilPct / 50) * 100))}%`;
+    document.getElementById('rightHoursBar').textContent = `${snapR.reclaimedHoursYr.toLocaleString()} hrs/yr (0 layoffs)`;
 
     const rBadge = document.getElementById('rightStatusBadge');
     if (state.sim.orderStatus === 'wrong') {
@@ -4337,30 +4747,28 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
     renderWorkersOnSvg('svgLeft', 'tipLeft', 'left', snapL.workers, snapL);
     renderWorkersOnSvg('svgRight', 'tipRight', 'right', snapR.workers, snapR);
 
-    // Event Cards (Fixed Month 1 copy!)
+    // Concise Event Cards (1 Headline + 1 Crisp Sentence + Status Icon)
     const leftBox = document.getElementById('leftEventBox');
     leftBox.innerHTML = `
-      <div>
-        <div class="event-title">Month ${state.month}: ${escapeHtml(snapL.eventTitle)}</div>
-        <div class="event-detail">${escapeHtml(snapL.eventDetail)}</div>
-      </div>
-      <div class="event-foot">
-        <span style="font-size:11.5px; color:var(--crimson-700); font-weight:600;">Click any worker dot above to hear their story</span>
-        ${snapL.hasAITraceAlert ? `<button class="btn btn-crimson-soft" onclick="openFailureTrace()"><span>Inspect 4-Step AI Trace</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>` : ''}
+      <div class="event-row-inner">
+        <span class="event-icon">${ICONS.alert}</span>
+        <div style="flex:1; min-width:0;">
+          <div class="event-title">M${state.month}: ${escapeHtml(snapL.eventTitle)}</div>
+          <div class="event-detail">${escapeHtml(snapL.eventDetail)}</div>
+        </div>
+        ${snapL.hasAITraceAlert ? `<button class="btn btn-crimson-soft" onclick="openFailureTrace()"><span>AI Trace</span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></button>` : ''}
       </div>
     `;
 
     const rightBox = document.getElementById('rightEventBox');
     rightBox.className = `event-box ${state.sim.orderStatus === 'wrong' ? 'amber' : 'emerald'}`;
     rightBox.innerHTML = `
-      <div>
-        <div class="event-title">Month ${state.month}: ${escapeHtml(snapR.eventTitle)}</div>
-        <div class="event-detail">${escapeHtml(snapR.eventDetail)}</div>
-      </div>
-      <div class="event-foot">
-        <span style="font-size:11.5px; color:${state.sim.orderStatus === 'wrong' ? 'var(--amber-700)' : 'var(--emerald-700)'}; font-weight:600;">
-          ${state.sim.orderStatus === 'wrong' ? 'Turn on Written Processes (SOPs) in What-If Controls to clear penalty' : '0 Layoffs • Reclaimed hours reinvested into coaching & client growth'}
-        </span>
+      <div class="event-row-inner">
+        <span class="event-icon">${state.sim.orderStatus === 'wrong' ? ICONS.alert : ICONS.check}</span>
+        <div style="flex:1; min-width:0;">
+          <div class="event-title">M${state.month}: ${escapeHtml(snapR.eventTitle)}</div>
+          <div class="event-detail">${escapeHtml(snapR.eventDetail)}</div>
+        </div>
       </div>
     `;
 
@@ -4409,67 +4817,75 @@ const runMonteCarloSavings = WorkerSimEngine.runMonteCarloSavings;
       ? 'Enable written processes (SOPs) before AI to unlock payback'
       : `Projected net savings: ${fmtFullCurrency(Math.max(0, exactNet))}${pb ? ` • ~${pb.months} mo payback (on ~${fmtCurrency(pb.budget)} rollout)` : ''}`;
 
-    document.getElementById('prChurnDrop').textContent = `${sum.leftEndChurnPct}% to ${sum.rightEndChurnPct}%`;
+    document.getElementById('prChurnDrop').textContent = `${sum.leftEndChurnPct}% \u2192 ${sum.rightEndChurnPct}%`;
     document.getElementById('prChurnSub').textContent = wrong
-      ? 'Premature AI rework keeps early churn elevated'
-      : 'Anchored by Stage 1 cultural screen & written SOPs';
+      ? 'Premature AI keeps early churn elevated'
+      : 'Stage 1 culture screen + written SOPs';
 
     document.getElementById('prHoursVal').textContent = `${sum.reclaimedHoursYr.toLocaleString()} hrs/yr`;
     document.getElementById('prHoursSub').textContent = sum.reclaimedHoursYr > 0
-      ? 'Existing tools unlocked + bounded AI last'
-      : 'No capacity reclaimed until written SOPs & tools are unlocked';
+      ? 'Existing tools (5% to 40%) + safe AI last'
+      : 'Unlock SOPs & tools to reclaim hours';
 
     document.getElementById('prBenefitStack').innerHTML = buildBenefitStackHtml();
 
     const rd = ctx.readinessMap;
-    document.getElementById('prReadinessGrid').innerHTML = [
-      { cls: 'red', data: rd.red },
-      { cls: 'amber', data: rd.amber },
-      { cls: 'green', data: rd.green }
-    ].map(({ cls, data }) => `
+    const rdMeta = [
+      { cls: 'red', icon: ICONS.users, data: rd.red },
+      { cls: 'amber', icon: ICONS.layers, data: rd.amber },
+      { cls: 'green', icon: ICONS.sparkles, data: rd.green }
+    ];
+    const fmtRdItem = (txt) => {
+      const idx = txt.indexOf(':');
+      if (idx > 0 && idx < 30) {
+        return `<span><strong>${escapeHtml(txt.slice(0, idx + 1))}</strong>${escapeHtml(txt.slice(idx + 1))}</span>`;
+      }
+      return `<span>${escapeHtml(txt)}</span>`;
+    };
+    document.getElementById('prReadinessGrid').innerHTML = rdMeta.map(({ cls, icon, data }) => `
       <div class="rd-col ${cls}">
-        <div class="rd-head">${escapeHtml(data.tier)}: ${escapeHtml(data.phase)}</div>
+        <div class="rd-head" style="display:flex; align-items:center; gap:6px;">${icon}<span>${escapeHtml(data.phase)}</span></div>
         <div class="rd-body">
-          <div style="font-weight:700; color:var(--ink-900); margin-bottom:4px;">${escapeHtml(data.partner)}</div>
-          <div style="color:var(--ink-500); margin-bottom:6px;">${escapeHtml(data.headline)}</div>
-          <ul>${data.items.map(it => `<li>${escapeHtml(it)}</li>`).join('')}</ul>
+          <div class="rd-partner-pill">${escapeHtml(data.partner)}</div>
+          <ul class="rd-list">${data.items.map(it => `<li><span style="color:var(--ink-400); font-weight:700;">&bull;</span>${fmtRdItem(it)}</li>`).join('')}</ul>
         </div>
       </div>
     `).join('');
 
     const cs = ctx.complianceShock;
+    const capTrig = cs.operationalTrigger ? cs.operationalTrigger.charAt(0).toUpperCase() + cs.operationalTrigger.slice(1) : '';
     document.getElementById('prComplianceBlock').innerHTML = `
-      <div style="font-weight:700; color:var(--crimson-700); margin-bottom:5px;">${escapeHtml(cs.title)}</div>
-      <div style="color:var(--ink-700); margin-bottom:7px;">${escapeHtml(cs.summary)}</div>
-      <div style="font-size:12px;"><strong>Statute:</strong> ${escapeHtml(cs.statute)}</div>
-      <div style="font-size:12px; color:var(--crimson-700); margin-top:3px;"><strong>Potential Exposure:</strong> ${escapeHtml(cs.fineExposure)}</div>
+      <div style="font-weight:700; color:var(--crimson-700); font-size:13px;">${escapeHtml(cs.title)}</div>
+      <div class="comp-kv">
+        <div class="comp-row"><span class="comp-k">Risk</span><span style="color:var(--ink-700);">${escapeHtml(capTrig)}</span></div>
+        <div class="comp-row"><span class="comp-k">Law</span><span style="color:var(--ink-900); font-weight:600;">${escapeHtml(cs.shortStatute)} <span style="color:var(--ink-500); font-weight:400;">(${escapeHtml(cs.regulator)})</span></span></div>
+        <div class="comp-row"><span class="comp-k">Exposure</span><span><span class="comp-fine-badge">${escapeHtml(cs.fineExposure)}</span></span></div>
+      </div>
     `;
 
-    // Honest zero-floor check (no fabricated 400 hrs/yr when 0!)
+    // Honest zero-floor check + visual 40/35/25 segmented stacked bar
     const totalH = sum.reclaimedHoursYr;
     if (totalH <= 0) {
       document.getElementById('prReinvestBlock').innerHTML = `
         <div style="color:var(--ink-500); font-size:12px; padding:10px 0;">
-          0 reclaimed hours under the current What-If toggles. Turn on <strong>Written Processes (SOPs)</strong> and <strong>Existing Tools</strong> on Step 2 to see zero-layoff capacity reinvestment.
+          0 reclaimed hours under current What-If toggles. Turn on <strong>Written Processes (SOPs)</strong> and <strong>Existing Tools</strong> on Step 2.
         </div>`;
     } else {
       const allocs = [
-        { label: '90-Day Coaching & Critical-Zone Mentoring', pct: 40, hrs: Math.round(totalH * 0.40) },
-        { label: 'Client Delivery Quality & Safety Verification', pct: 35, hrs: Math.round(totalH * 0.35) },
-        { label: 'Business Growth & Cross-Training Capacity', pct: 25, hrs: Math.round(totalH * 0.25) }
+        { label: '90-Day Coaching & Mentoring', pct: 40, hrs: Math.round(totalH * 0.40), seg: 'sb-seg-1' },
+        { label: 'Delivery Quality & Safety', pct: 35, hrs: Math.round(totalH * 0.35), seg: 'sb-seg-2' },
+        { label: 'Growth & Cross-Training', pct: 25, hrs: Math.round(totalH * 0.25), seg: 'sb-seg-3' }
       ];
-      document.getElementById('prReinvestBlock').innerHTML = allocs.map(a => `
-        <div>
-          <div style="display:flex; justify-content:space-between; font-size:12px;">
-            <span style="font-weight:600; color:var(--ink-700);">${a.label}</span>
-            <span class="num" style="font-weight:700; color:var(--emerald-700);">+${a.hrs.toLocaleString()} hrs/yr (${a.pct}%)</span>
-          </div>
-          <div class="reinvest-bar"><div class="reinvest-fill" style="width:${a.pct}%;"></div></div>
+      const stacked = `<div class="stacked-bar">${allocs.map(a => `<div class="${a.seg}" style="width:${a.pct}%;" title="${a.label}: ${a.pct}%"></div>`).join('')}</div>`;
+      document.getElementById('prReinvestBlock').innerHTML = stacked + allocs.map(a => `
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; gap:8px;">
+          <span style="font-weight:600; color:var(--ink-700);">${a.label}</span>
+          <span class="num" style="font-weight:700; color:var(--emerald-700); white-space:nowrap;">+${a.hrs.toLocaleString()} hrs (${a.pct}%)</span>
         </div>
       `).join('');
     }
 
-    document.getElementById('prSourcesMini').textContent = `Benchmarks & citations: ${ctx.sources.join(' • ')}`;
+    document.getElementById('prSourcesMini').textContent = `Sources: StatsCan LFS · US BLS JOLTS · SHRM 2024/25 · ${cs.shortStatute} · P&A Benchmark (40% to 12%)`;
   }
 
   // ---- Navigation & Global Handlers ----
